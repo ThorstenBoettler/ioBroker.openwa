@@ -32,9 +32,13 @@ class Openwa extends utils.Adapter {
      */
     async onReady() {
         this.setState('info.connection', false, true);
-        this.subscribeStates('sendTrigger');
 
-        this.connectToOpenWa();
+        await this.connectToOpenWa();
+
+        // ponytail: re-validate every 60s so info.connection doesn't go stale if Open-WA restarts or the key is revoked
+        this.connectionTimer = this.setInterval(() => {
+            void this.connectToOpenWa();
+        }, 60_000);
     }
 
     async connectToOpenWa() {
@@ -77,6 +81,10 @@ class Openwa extends utils.Adapter {
      */
     onUnload(callback) {
         try {
+            if (this.connectionTimer) {
+                this.clearInterval(this.connectionTimer);
+                this.connectionTimer = undefined;
+            }
             callback();
         } catch (error) {
             this.log.error(`Error during unloading: ${error.message}`);
@@ -98,7 +106,7 @@ class Openwa extends utils.Adapter {
             this.handleSendMessage(obj).catch(error => {
                 this.log.error(`Critical error in handleSendMessage: ${error.message}`);
                 if (obj && obj.callback) {
-                    this.sendTo(obj.from, obj.command, { error: error.message }, obj.callback);
+                    this.sendTo(obj.from, obj.command, { success: false, error: error.message }, obj.callback);
                 }
             });
         }
@@ -118,7 +126,7 @@ class Openwa extends utils.Adapter {
             const messageText = obj.message.text;
             let rawNumber = obj.message.to || obj.message.phone;
 
-            const chatType = obj.message.type || 'private';
+            const chatType = obj.message.chatType || obj.message.type || 'private';
             const msgType = obj.message.msgType || 'text';
             const mediaUrl = obj.message.url ? String(obj.message.url).trim() : '';
             let mediaBase64 = obj.message.base64 ? String(obj.message.base64).trim() : '';
@@ -132,7 +140,7 @@ class Openwa extends utils.Adapter {
             if (!rawNumber) {
                 this.log.warn('Message discarded via Blockly: The recipient number is empty!');
                 if (obj.callback) {
-                    this.sendTo(obj.from, obj.command, { error: 'Empty recipient' }, obj.callback);
+                    this.sendTo(obj.from, obj.command, { success: false, error: 'Empty recipient' }, obj.callback);
                 }
                 return;
             }
@@ -185,14 +193,13 @@ class Openwa extends utils.Adapter {
                         this.sendTo(
                             obj.from,
                             obj.command,
-                            { error: 'Missing image data (URL or Base64)' },
+                            { success: false, error: 'Missing image data (URL or Base64)' },
                             obj.callback,
                         );
                     }
                     return;
                 }
 
-                apiUrl = `${serverUrl}/api/sessions/${sessionid}/messages/send-image`;
                 fetchBody = {
                     chatId: targetChatId,
                     url: fileData,
@@ -205,13 +212,13 @@ class Openwa extends utils.Adapter {
                     fetchBody.caption = captionText || messageText || '';
                 }
 
-                this.log.info(`Sending WhatsApp image via Blockly to ${targetChatId}`);
+                this.log.info(`Sending WhatsApp ${msgType} via Blockly to ${targetChatId}`);
                 this.log.debug(`Fetch Body: ${JSON.stringify(fetchBody, null, 2)}`);
             } else {
                 if (!messageText) {
                     this.log.warn('Message discarded via Blockly: The message text is empty!');
                     if (obj.callback) {
-                        this.sendTo(obj.from, obj.command, { error: 'Empty message' }, obj.callback);
+                        this.sendTo(obj.from, obj.command, { success: false, error: 'Empty message' }, obj.callback);
                     }
                     return;
                 }
@@ -254,13 +261,11 @@ class Openwa extends utils.Adapter {
                     id: apiResponseData?.messageId || apiResponseData?.id || null,
                     timestamp: apiResponseData?.timestamp || null,
                 };
-                this.log.debug(`[DEBUG-CHECK] Generated answerObj: ${JSON.stringify(answerObj)}`);
-                this.log.debug(`[DEBUG-CHECK] Is obj.callback present? -> ${!!obj.callback}`);
                 if (obj.callback) {
-                    this.log.debug(`Sending stringified answer to Blockly: ${JSON.stringify(answerObj)}`);
-                    this.sendTo(obj.from, obj.command, JSON.stringify(answerObj), obj.callback);
+                    this.log.debug(`Returning result to script: ${JSON.stringify(answerObj)}`);
+                    this.sendTo(obj.from, obj.command, answerObj, obj.callback);
                 } else {
-                    this.log.warn('No a callback function! Data cannot be returned to the script.');
+                    this.log.warn('No callback function present, result cannot be returned to the script.');
                 }
             } else {
                 this.log.error(`Error sending message: Open-WA responded with status ${response.status}`);
@@ -270,13 +275,13 @@ class Openwa extends utils.Adapter {
                         status: response.status,
                         error: apiResponseData,
                     };
-                    this.sendTo(obj.from, obj.command, JSON.stringify(errorObj), obj.callback);
+                    this.sendTo(obj.from, obj.command, errorObj, obj.callback);
                 }
             }
         } catch (error) {
             this.log.error(`Send failed via onMessage: ${error.message}`);
             if (obj.callback) {
-                this.sendTo(obj.from, obj.command, { error: error.message }, obj.callback);
+                this.sendTo(obj.from, obj.command, { success: false, error: error.message }, obj.callback);
             }
         }
     }
