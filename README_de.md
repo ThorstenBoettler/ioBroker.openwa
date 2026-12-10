@@ -219,6 +219,10 @@ Im Fehlerfall:
 ### 0.0.3 (2026-05-24)
 * Fehlende übersetzungen hinzugefügt
 
+### 0.0.4 (2026-12-10)
+* (ulises2k) Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben (#10)
+* (Thorsten Böttler) `@iobroker/testing` auf 6.x aktualisiert (Kompatibilität mit js-controller 8)
+
 ---
 
 ## Lizenz
