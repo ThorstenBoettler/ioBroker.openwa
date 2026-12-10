@@ -1,29 +1,162 @@
 'use strict';
 
 /**
- * This is a dummy TypeScript test file using chai and mocha
- *
- * It's automatically excluded from npm and its build output is excluded from both git and npm.
- * It is advised to test all your modules with accompanying *.test.js-files
+ * Unit tests for the send logic. fetch is replaced by a stub, no Open-WA server is needed.
  */
 
-// tslint:disable:no-unused-expression
-
 const { expect } = require('chai');
-// import { functionToTest } from "./moduleToTest";
+const sinon = require('sinon');
+const { sendMessage, defaultFilename, normalizeServerUrl } = require('./lib/send');
 
-describe('module to test => function to test', () => {
-	// initializing logic
-	const expected = 5;
+/**
+ * Creates the context sendMessage needs, with a stubbed logger.
+ *
+ * @param {Record<string, unknown>} [overrides] - properties to override
+ */
+function createCtx(overrides = {}) {
+    return {
+        serverUrl: 'http://openwa:2785',
+        sessionId: 'mySession',
+        apiToken: 'secret',
+        log: { info: sinon.stub(), warn: sinon.stub(), error: sinon.stub(), debug: sinon.stub() },
+        ...overrides,
+    };
+}
 
-	it(`should return ${expected}`, () => {
-		const result = 5;
-		// assign result a value from functionToTest
-		expect(result).to.equal(expected);
-		// or using the should() syntax
-		result.should.equal(expected);
-	});
-	// ... more tests => it
+/**
+ * @param {number} status - HTTP status
+ * @param {unknown} body - response body
+ */
+function fakeResponse(status, body) {
+    return {
+        ok: status >= 200 && status < 300,
+        status,
+        text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
+    };
+}
+
+describe('helpers', () => {
+    it('normalizeServerUrl removes trailing slashes and whitespace', () => {
+        expect(normalizeServerUrl(' http://host:2785/ ')).to.equal('http://host:2785');
+        expect(normalizeServerUrl('http://host:2785//')).to.equal('http://host:2785');
+        expect(normalizeServerUrl(undefined)).to.equal('');
+    });
+
+    it('defaultFilename uses the extension of the MIME type', () => {
+        expect(defaultFilename('image', 'image/jpeg')).to.equal('image.jpg');
+        expect(defaultFilename('audio', 'audio/ogg; codecs=opus')).to.equal('audio.ogg');
+        expect(defaultFilename('document', 'application/pdf')).to.equal('document.pdf');
+        expect(defaultFilename('document', 'text/csv')).to.equal('document.pdf');
+    });
 });
 
-// ... more test suites => describe
+describe('sendMessage', () => {
+    let fetchStub;
+
+    beforeEach(() => {
+        fetchStub = sinon.stub(global, 'fetch').resolves(fakeResponse(200, { messageId: 'ABC', timestamp: 123 }));
+    });
+
+    afterEach(() => {
+        sinon.restore();
+    });
+
+    /** Returns the request that was sent to Open-WA */
+    function sentRequest() {
+        const [url, options] = fetchStub.firstCall.args;
+        return { url, body: JSON.parse(options.body) };
+    }
+
+    it('sends a text message and answers with an object', async () => {
+        const result = await sendMessage(createCtx(), { to: '4915112345678', text: 'Hallo' });
+
+        const { url, body } = sentRequest();
+        expect(url).to.equal('http://openwa:2785/api/sessions/mySession/messages/send-text');
+        expect(body).to.deep.equal({ chatId: '4915112345678@c.us', text: 'Hallo' });
+        expect(result).to.deep.equal({ success: true, status: 200, id: 'ABC', timestamp: 123 });
+    });
+
+    it('uses a group chat when Blockly sends chatType "group"', async () => {
+        await sendMessage(createCtx(), { to: '123-456', text: 'Hi', chatType: 'group' });
+        expect(sentRequest().body.chatId).to.equal('123-456@g.us');
+    });
+
+    it('uses a group chat when a script sends type "group"', async () => {
+        await sendMessage(createCtx(), { to: '123-456', text: 'Hi', type: 'group' });
+        expect(sentRequest().body.chatId).to.equal('123-456@g.us');
+    });
+
+    it('keeps a chat ID that already has a suffix', async () => {
+        await sendMessage(createCtx(), { to: '123-456@g.us', text: 'Hi' });
+        expect(sentRequest().body.chatId).to.equal('123-456@g.us');
+    });
+
+    it('sends each media type to its own endpoint', async () => {
+        for (const [msgType, endpoint] of [
+            ['image', 'send-image'],
+            ['video', 'send-video'],
+            ['audio', 'send-audio'],
+            ['document', 'send-document'],
+        ]) {
+            fetchStub.resetHistory();
+            await sendMessage(createCtx(), { to: '49151', msgType, url: 'http://x/file' });
+            expect(sentRequest().url).to.equal(`http://openwa:2785/api/sessions/mySession/messages/${endpoint}`);
+        }
+    });
+
+    it('sends only the given media source and a custom file name', async () => {
+        await sendMessage(createCtx(), {
+            to: '49151',
+            msgType: 'document',
+            base64: 'AAAA',
+            mimeType: 'text/csv',
+            filename: 'report.csv',
+        });
+        const { body } = sentRequest();
+        expect(body).to.not.have.property('url');
+        expect(body.base64).to.equal('AAAA');
+        expect(body.filename).to.equal('report.csv');
+        expect(body.mimetype).to.equal('text/csv');
+    });
+
+    it('does not send a caption for audio', async () => {
+        await sendMessage(createCtx(), { to: '49151', msgType: 'audio', url: 'http://x/a.mp3', caption: 'x' });
+        expect(sentRequest().body).to.not.have.property('caption');
+    });
+
+    it('answers with an error object when the recipient is empty', async () => {
+        const result = await sendMessage(createCtx(), { to: ' ', text: 'Hi' });
+        expect(fetchStub.called).to.be.false;
+        expect(result).to.deep.equal({ success: false, error: 'Empty recipient' });
+    });
+
+    it('answers with an error object when media data is missing', async () => {
+        const result = await sendMessage(createCtx(), { to: '49151', msgType: 'image' });
+        expect(fetchStub.called).to.be.false;
+        expect(result).to.include({ success: false });
+    });
+
+    it('answers with an error object when no session ID is configured', async () => {
+        const result = await sendMessage(createCtx({ sessionId: '' }), { to: '49151', text: 'Hi' });
+        expect(fetchStub.called).to.be.false;
+        expect(result).to.include({ success: false });
+    });
+
+    it('answers with an error object for an unknown message type', async () => {
+        const result = await sendMessage(createCtx(), { to: '49151', text: 'Hi', msgType: 'sticker' });
+        expect(fetchStub.called).to.be.false;
+        expect(result).to.include({ success: false });
+    });
+
+    it('answers with an error object when Open-WA returns an error', async () => {
+        fetchStub.resolves(fakeResponse(401, { message: 'Unauthorized' }));
+        const result = await sendMessage(createCtx(), { to: '49151', text: 'Hi' });
+        expect(result).to.deep.equal({ success: false, status: 401, error: { message: 'Unauthorized' } });
+    });
+
+    it('answers with an error object when the request fails', async () => {
+        fetchStub.rejects(new Error('fetch failed'));
+        const result = await sendMessage(createCtx(), { to: '49151', text: 'Hi' });
+        expect(result).to.deep.equal({ success: false, error: 'fetch failed' });
+    });
+});
