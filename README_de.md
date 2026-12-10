@@ -226,7 +226,7 @@ Im Fehlerfall:
 * (ulises2k) Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben (#10)
 * (Thorsten Böttler) `@iobroker/testing` auf 6.x aktualisiert (Kompatibilität mit js-controller 8)
 
-### **WORK IN PROGRESS**
+### 0.1.0 (2026-12-11)
 * (Thorsten Böttler) Behoben: Im Blockly-Baustein gewählte Gruppenchats wurden als Privatchat gesendet
 * (Thorsten Böttler) Breaking: Der `sendTo`-Callback erhält jetzt immer ein Objekt, `JSON.parse(result)` ist nicht mehr nötig
 * (Thorsten Böttler) Verbindung zu Open-WA wird alle 60 Sekunden geprüft

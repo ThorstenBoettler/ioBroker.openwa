@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "openwa",
-		"version": "0.0.4",
+		"version": "0.1.0",
 		"news": {
+			"0.1.0": {
+				"en": "Breaking: sendTo callback always receives an object. Fixed group chats from Blockly; connection check every 60 s; API token as password field; optional file name for media",
+				"de": "Breaking: sendTo-Callback erhält immer ein Objekt. Gruppenchats aus Blockly behoben; Verbindungsprüfung alle 60 s; API-Token als Passwortfeld; optionaler Dateiname für Medien",
+				"ru": "Критическое изменение: callback sendTo всегда получает объект. Исправлены групповые чаты из Blockly; проверка соединения каждые 60 с; API-токен как поле пароля; необязательное имя файла для медиа",
+				"pt": "Alteração incompatível: o callback do sendTo recebe sempre um objeto. Corrigidos chats de grupo no Blockly; verificação da ligação a cada 60 s; token da API como campo de senha; nome de ficheiro opcional para multimédia",
+				"nl": "Breaking: sendTo-callback ontvangt altijd een object. Groepschats vanuit Blockly opgelost; verbindingscontrole elke 60 s; API-token als wachtwoordveld; optionele bestandsnaam voor media",
+				"fr": "Changement incompatible : le callback sendTo reçoit toujours un objet. Correction des discussions de groupe depuis Blockly ; vérification de la connexion toutes les 60 s ; jeton API en champ mot de passe ; nom de fichier optionnel pour les médias",
+				"it": "Modifica incompatibile: il callback di sendTo riceve sempre un oggetto. Corrette le chat di gruppo da Blockly; controllo della connessione ogni 60 s; token API come campo password; nome file opzionale per i media",
+				"es": "Cambio incompatible: el callback de sendTo recibe siempre un objeto. Corregidos los chats de grupo desde Blockly; comprobación de conexión cada 60 s; token de API como campo de contraseña; nombre de archivo opcional para multimedia",
+				"pl": "Zmiana niekompatybilna: callback sendTo zawsze otrzymuje obiekt. Naprawiono czaty grupowe z Blockly; sprawdzanie połączenia co 60 s; token API jako pole hasła; opcjonalna nazwa pliku dla multimediów",
+				"uk": "Несумісна зміна: callback sendTo завжди отримує об'єкт. Виправлено групові чати з Blockly; перевірка з'єднання кожні 60 с; API-токен як поле пароля; необов'язкова назва файлу для медіа",
+				"zh-cn": "不兼容变更：sendTo 回调始终接收对象。修复了 Blockly 中的群聊问题；每 60 秒检查一次连接；API 令牌改为密码字段；媒体可选文件名"
+			},
 			"0.0.4": {
 				"en": "Fixed video, audio and document messages being sent to the image endpoint; updated test dependencies",
 				"de": "Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben; Test-Abhängigkeiten aktualisiert",
