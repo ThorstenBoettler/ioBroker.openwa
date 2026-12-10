@@ -86,10 +86,10 @@
 			"Thorsten <thorsten.boettler@freenet.de>"
 		],
 		"keywords": [
-			"template",
-			"automation",
-			"IoT",
-			"integration"
+			"whatsapp",
+			"openwa",
+			"messaging",
+			"notification"
 		],
 		"licenseInformation": {
 			"type": "free",
@@ -129,7 +129,10 @@
 		"sessionID": ""
 	},
 	"encryptedNative": [
-    	"apiToken"
+		"apiToken"
+	],
+	"protectedNative": [
+		"apiToken"
 	],
 	"objects": [],
 	"instanceObjects": [

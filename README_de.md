@@ -79,7 +79,7 @@ Nach der Installation die Adapterinstanz öffnen. Es sind drei Felder auszufüll
 | **API Token** | Der API-Schlüssel der Open-WA-Instanz (wird verschlüsselt gespeichert) | `mein-geheimer-token` |
 | **Session ID** | Die Session-ID der aktiven WhatsApp-Sitzung in Open-WA | `mySession` |
 
-Nach dem Speichern versucht der Adapter automatisch, eine Verbindung zur Open-WA-API herzustellen. Der Verbindungsstatus ist am Datenpunkt `openwa.0.info.connection` sowie am grünen/roten Indikator in der Admin-Übersicht sichtbar.
+Nach dem Speichern versucht der Adapter automatisch, eine Verbindung zur Open-WA-API herzustellen. Die Verbindung wird alle 60 Sekunden erneut geprüft. Der Verbindungsstatus ist am Datenpunkt `openwa.0.info.connection` sowie am grünen/roten Indikator in der Admin-Übersicht sichtbar.
 
 ---
 
@@ -123,11 +123,10 @@ sendTo('openwa.0', 'send', {
     text: 'Hallo aus ioBroker!',
     type: 'private'   // 'private' oder 'group'
 }, result => {
-    const res = JSON.parse(result);
-    if (res.success) {
-        console.log('Nachricht gesendet, ID: ' + res.id);
+    if (result.success) {
+        console.log('Nachricht gesendet, ID: ' + result.id);
     } else {
-        console.error('Fehler: ' + JSON.stringify(res.error));
+        console.error('Fehler: ' + JSON.stringify(result.error));
     }
 });
 ```
@@ -171,9 +170,11 @@ sendTo('openwa.0', 'send', {
 | `image` | Bild (JPEG, PNG, WebP) | `url` oder `base64`, optional `caption` |
 | `video` | Videodatei (MP4) | `url` oder `base64`, optional `caption` |
 | `audio` | Audiodatei / Sprachnachricht (MP3, OGG) | `url` oder `base64` |
-| `document` | Beliebige Datei als Dokument (z. B. PDF) | `url` oder `base64` |
+| `document` | Beliebige Datei als Dokument (z. B. PDF) | `url` oder `base64`, optional `filename` |
 
-**Rückgabewert (`result`):**
+Bei Mediennachrichten kann optional ein `filename` angegeben werden (z. B. `bericht.csv`). Ohne Angabe wird der Dateiname aus Nachrichtentyp und MIME-Type gebildet (z. B. `image.jpg`).
+
+**Rückgabewert (`result`):** immer ein Objekt (bis 0.0.4 teilweise ein JSON-String).
 
 ```json
 {
@@ -193,6 +194,8 @@ Im Fehlerfall:
   "error": { ... }
 }
 ```
+
+`status` gibt es nur, wenn Open-WA geantwortet hat. Bei Prüf- oder Netzwerkfehlern (z. B. leerer Empfänger) ist `error` ein Text.
 
 ---
 
@@ -222,6 +225,15 @@ Im Fehlerfall:
 ### 0.0.4 (2026-12-10)
 * (ulises2k) Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben (#10)
 * (Thorsten Böttler) `@iobroker/testing` auf 6.x aktualisiert (Kompatibilität mit js-controller 8)
+
+### **WORK IN PROGRESS**
+* (Thorsten Böttler) Behoben: Im Blockly-Baustein gewählte Gruppenchats wurden als Privatchat gesendet
+* (Thorsten Böttler) Breaking: Der `sendTo`-Callback erhält jetzt immer ein Objekt, `JSON.parse(result)` ist nicht mehr nötig
+* (Thorsten Böttler) Verbindung zu Open-WA wird alle 60 Sekunden geprüft
+* (Thorsten Böttler) API-Token als Passwortfeld und vor anderen Adaptern geschützt
+* (Thorsten Böttler) Optionaler `filename` für Mediennachrichten, Standard-Dateiname passend zum MIME-Type
+* (Thorsten Böttler) Timeout für Anfragen, Slash am Ende der Server-URL, Prüfung auf fehlende Session-ID, Nachrichtentext nur im Debug-Log
+* (Thorsten Böttler) Unit-Tests für die Sendelogik
 
 ---
 

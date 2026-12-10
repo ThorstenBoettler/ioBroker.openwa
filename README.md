@@ -78,7 +78,7 @@ Open the adapter instance after installation. Three fields need to be filled in:
 | **API Token** | The API key of the Open-WA instance (stored encrypted) | `my-secret-token` |
 | **Session ID** | The session ID of the active WhatsApp session in Open-WA | `mySession` |
 
-After saving, the adapter will automatically attempt to connect to the Open-WA API. The connection status is visible at the data point `openwa.0.info.connection` and as a green/red indicator in the Admin overview.
+After saving, the adapter will automatically attempt to connect to the Open-WA API. The connection is re-checked every 60 seconds. The connection status is visible at the data point `openwa.0.info.connection` and as a green/red indicator in the Admin overview.
 
 ---
 
@@ -122,11 +122,10 @@ sendTo('openwa.0', 'send', {
     text: 'Hello from ioBroker!',
     type: 'private'   // 'private' or 'group'
 }, result => {
-    const res = JSON.parse(result);
-    if (res.success) {
-        console.log('Message sent, ID: ' + res.id);
+    if (result.success) {
+        console.log('Message sent, ID: ' + result.id);
     } else {
-        console.error('Error: ' + JSON.stringify(res.error));
+        console.error('Error: ' + JSON.stringify(result.error));
     }
 });
 ```
@@ -170,9 +169,11 @@ sendTo('openwa.0', 'send', {
 | `image` | Image (JPEG, PNG, WebP) | `url` or `base64`, optional `caption` |
 | `video` | Video file (MP4) | `url` or `base64`, optional `caption` |
 | `audio` | Audio file / voice message (MP3, OGG) | `url` or `base64` |
-| `document` | Any file as a document (e.g. PDF) | `url` or `base64` |
+| `document` | Any file as a document (e.g. PDF) | `url` or `base64`, optional `filename` |
 
-**Return value (`result`):**
+For media messages an optional `filename` can be given (e.g. `report.csv`). Without it, the file name is derived from the message type and MIME type (e.g. `image.jpg`).
+
+**Return value (`result`):** always an object (up to 0.0.4 it was partly a JSON string).
 
 ```json
 {
@@ -192,6 +193,8 @@ On error:
   "error": { ... }
 }
 ```
+
+`status` is only present when Open-WA answered. For validation errors (e.g. empty recipient) or network errors, `error` is a text.
 
 ---
 
@@ -221,6 +224,15 @@ On error:
 ### 0.0.4 (2026-12-10)
 * (ulises2k) Fixed video, audio and document messages being sent to the image endpoint (#10)
 * (Thorsten Böttler) Updated `@iobroker/testing` to 6.x for js-controller 8 compatibility
+
+### **WORK IN PROGRESS**
+* (Thorsten Böttler) Fixed: group chats selected in the Blockly block were sent as private chats
+* (Thorsten Böttler) Breaking: the `sendTo` callback now always receives an object, `JSON.parse(result)` is no longer needed
+* (Thorsten Böttler) Connection to Open-WA is re-checked every 60 seconds
+* (Thorsten Böttler) API token is shown as a password field and protected from other adapters
+* (Thorsten Böttler) Optional `filename` for media messages, default file name matches the MIME type
+* (Thorsten Böttler) Request timeout, trailing slash in server URL, check for missing session ID, message text only in debug log
+* (Thorsten Böttler) Unit tests for the send logic
 
 ---
 

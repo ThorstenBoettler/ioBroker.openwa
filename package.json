@@ -10,10 +10,11 @@
   "homepage": "https://github.com/ThorstenBoettler/ioBroker.openwa",
   "license": "MIT",
   "keywords": [
-    "template",
-    "automation",
-    "IoT",
-    "integration"
+    "ioBroker",
+    "whatsapp",
+    "openwa",
+    "messaging",
+    "notification"
   ],
   "repository": {
     "type": "git",

@@ -4,12 +4,11 @@
  * Created with @iobroker/create-adapter v3.1.5
  */
 
-// The adapter-core module gives you access to the core ioBroker functions
-// you need to create an adapter
 const utils = require('@iobroker/adapter-core');
+const { sendMessage, normalizeServerUrl, REQUEST_TIMEOUT } = require('./lib/send');
 
-// Load your modules here, e.g.:
-// const fs = require('fs');
+/** How often the connection to Open-WA is re-checked (ms) */
+const CONNECTION_CHECK_INTERVAL = 60 * 1000;
 
 class Openwa extends utils.Adapter {
     /**
@@ -20,9 +19,14 @@ class Openwa extends utils.Adapter {
             ...options,
             name: 'openwa',
         });
+        this.serverUrl = '';
+        this.sessionId = '';
+        this.connectionCheckTimer = undefined;
+        this.checkRunning = false;
+        // last known connection state, null = not checked yet
+        this.connected = null;
+
         this.on('ready', this.onReady.bind(this));
-        // this.on('stateChange', this.onStateChange.bind(this));
-        // this.on('objectChange', this.onObjectChange.bind(this));
         this.on('message', this.onMessage.bind(this));
         this.on('unload', this.onUnload.bind(this));
     }
@@ -31,42 +35,68 @@ class Openwa extends utils.Adapter {
      * Is called when databases are connected and adapter received configuration.
      */
     async onReady() {
-        this.setState('info.connection', false, true);
-        this.subscribeStates('sendTrigger');
+        await this.setStateAsync('info.connection', false, true);
 
-        this.connectToOpenWa();
-    }
+        this.serverUrl = normalizeServerUrl(this.config.serverIp);
+        this.sessionId = String(this.config.sessionID || '').trim();
 
-    async connectToOpenWa() {
-        const serverUrl = this.config.serverIp;
-        const token = this.config.apiToken;
-
-        if (!serverUrl) {
+        if (!this.serverUrl) {
             this.log.warn('No server URL has been entered. Please configure the adapter!');
             return;
         }
+        if (!this.sessionId) {
+            this.log.warn('No session ID has been entered. Messages cannot be sent until it is configured!');
+        }
 
-        this.log.info(`Connect to Open-WA Server: ${serverUrl}`);
+        this.log.info(`Connect to Open-WA Server: ${this.serverUrl}`);
+        await this.checkConnection();
+        this.connectionCheckTimer = this.setInterval(() => this.checkConnection(), CONNECTION_CHECK_INTERVAL);
+    }
 
+    /**
+     * Checks the connection to Open-WA and updates info.connection.
+     * Logs only when the connection state changes, so the periodic check does not flood the log.
+     */
+    async checkConnection() {
+        if (this.checkRunning) {
+            return;
+        }
+        this.checkRunning = true;
         try {
-            const response = await fetch(`${serverUrl}/api/auth/validate`, {
-                method: 'POST',
-                headers: {
-                    'x-api-key': `${token}`,
-                    'Content-Type': 'application/json',
-                },
-            });
+            let connected = false;
+            let reason = '';
+            try {
+                const response = await fetch(`${this.serverUrl}/api/auth/validate`, {
+                    method: 'POST',
+                    headers: {
+                        'x-api-key': String(this.config.apiToken || ''),
+                        'Content-Type': 'application/json',
+                    },
+                    signal: AbortSignal.timeout(REQUEST_TIMEOUT),
+                });
+                connected = response.ok;
+                if (!connected) {
+                    reason = `Open-WA responded with status ${response.status} -> Check API Key!`;
+                }
+            } catch (error) {
+                reason = error.message;
+            }
 
-            if (response.ok) {
-                this.log.info('Successfully connected to Open-WA!');
-                this.setState('info.connection', true, true);
-            } else {
-                this.log.error(`Connection error: Open-WA responded with status ${response.status} -> Check API Key!`);
-                this.setState('info.connection', false, true);
+            if (connected !== this.connected) {
+                this.connected = connected;
+                if (connected) {
+                    this.log.info('Successfully connected to Open-WA!');
+                } else {
+                    this.log.error(`Connection to Open-WA failed: ${reason}`);
+                }
+                await this.setStateAsync('info.connection', connected, true);
+            } else if (!connected) {
+                this.log.debug(`Connection to Open-WA still failing: ${reason}`);
             }
         } catch (error) {
-            this.log.error(`Connection failed: ${error.message}`);
-            this.setState('info.connection', false, true);
+            this.log.error(`Connection check failed: ${error.message}`);
+        } finally {
+            this.checkRunning = false;
         }
     }
 
@@ -77,6 +107,10 @@ class Openwa extends utils.Adapter {
      */
     onUnload(callback) {
         try {
+            if (this.connectionCheckTimer) {
+                this.clearInterval(this.connectionCheckTimer);
+                this.connectionCheckTimer = undefined;
+            }
             callback();
         } catch (error) {
             this.log.error(`Error during unloading: ${error.message}`);
@@ -86,198 +120,31 @@ class Openwa extends utils.Adapter {
 
     /**
      * Called when another script (e.g. your Blockly script)
-     * executes the command sendTo(“openwa.0”, “send”, { to: “...”, text: “...” }).
+     * executes the command sendTo("openwa.0", "send", { to: "...", text: "..." }).
+     * The callback always receives an object with `success`.
      *
      * @param {ioBroker.Message} obj - Message object
      */
     onMessage(obj) {
-        if (typeof obj !== 'object' || !obj.message) {
+        if (typeof obj !== 'object' || !obj.message || obj.command !== 'send') {
             return;
         }
-        if (obj.command === 'send') {
-            this.handleSendMessage(obj).catch(error => {
-                this.log.error(`Critical error in handleSendMessage: ${error.message}`);
-                if (obj && obj.callback) {
-                    this.sendTo(obj.from, obj.command, { error: error.message }, obj.callback);
+        const ctx = {
+            serverUrl: this.serverUrl,
+            sessionId: this.sessionId,
+            apiToken: String(this.config.apiToken || ''),
+            log: this.log,
+        };
+        sendMessage(ctx, typeof obj.message === 'object' ? obj.message : {})
+            .catch(error => {
+                this.log.error(`Critical error while sending: ${error.message}`);
+                return { success: false, error: error.message };
+            })
+            .then(result => {
+                if (obj.callback) {
+                    this.sendTo(obj.from, obj.command, result, obj.callback);
                 }
             });
-        }
-    }
-
-    /**
-     * Asynchronous processing of the “send” command
-     *
-     * @param {ioBroker.Message} obj - Message object
-     */
-    async handleSendMessage(obj) {
-        const serverUrl = this.config.serverIp;
-        const token = this.config.apiToken;
-        const sessionid = this.config.sessionID;
-
-        try {
-            const messageText = obj.message.text;
-            let rawNumber = obj.message.to || obj.message.phone;
-
-            const chatType = obj.message.type || 'private';
-            const msgType = obj.message.msgType || 'text';
-            const mediaUrl = obj.message.url ? String(obj.message.url).trim() : '';
-            let mediaBase64 = obj.message.base64 ? String(obj.message.base64).trim() : '';
-            let mimeType = obj.message.mimeType || 'auto';
-            const captionText = obj.message.caption ? String(obj.message.caption).trim() : '';
-
-            if (typeof rawNumber === 'string') {
-                rawNumber = rawNumber.trim();
-            }
-
-            if (!rawNumber) {
-                this.log.warn('Message discarded via Blockly: The recipient number is empty!');
-                if (obj.callback) {
-                    this.sendTo(obj.from, obj.command, { error: 'Empty recipient' }, obj.callback);
-                }
-                return;
-            }
-
-            let targetChatId = String(rawNumber);
-            if (!targetChatId.endsWith('@c.us') && !targetChatId.endsWith('@g.us')) {
-                if (chatType === 'group') {
-                    targetChatId = `${targetChatId}@g.us`;
-                    this.log.info(`Recognized target as Group. Appended @g.us`);
-                } else {
-                    targetChatId = `${targetChatId}@c.us`;
-                    this.log.info(`Recognized target as Private Chat. Appended @c.us`);
-                }
-            }
-
-            let apiUrl = '';
-            let fetchBody = {};
-
-            if (msgType === 'image' || msgType === 'video' || msgType === 'audio' || msgType === 'document') {
-                let defaultMime = 'image/png';
-                let defaultFilename = 'image.png';
-
-                if (msgType === 'video') {
-                    defaultMime = 'video/mp4';
-                    defaultFilename = 'video.mp4';
-                    apiUrl = `${serverUrl}/api/sessions/${sessionid}/messages/send-video`;
-                } else if (msgType === 'audio') {
-                    defaultMime = 'audio/mpeg';
-                    defaultFilename = 'audio.mp3';
-                    apiUrl = `${serverUrl}/api/sessions/${sessionid}/messages/send-audio`;
-                } else if (msgType === 'document') {
-                    defaultMime = 'application/pdf';
-                    defaultFilename = 'document.pdf';
-                    apiUrl = `${serverUrl}/api/sessions/${sessionid}/messages/send-document`;
-                } else {
-                    apiUrl = `${serverUrl}/api/sessions/${sessionid}/messages/send-image`;
-                }
-                if (mimeType === 'auto') {
-                    mimeType = defaultMime;
-                }
-
-                const fileData = mediaUrl;
-                const base64string = mediaBase64;
-
-                if (!fileData && !base64string) {
-                    this.log.warn(
-                        'Message discarded via Blockly: For image messages, either URL or Base64 data must be provided!',
-                    );
-                    if (obj.callback) {
-                        this.sendTo(
-                            obj.from,
-                            obj.command,
-                            { error: 'Missing image data (URL or Base64)' },
-                            obj.callback,
-                        );
-                    }
-                    return;
-                }
-
-                fetchBody = {
-                    chatId: targetChatId,
-                    url: fileData,
-                    base64: base64string,
-                    mimetype: mimeType,
-                    filename: defaultFilename,
-                };
-
-                if (msgType !== 'audio') {
-                    fetchBody.caption = captionText || messageText || '';
-                }
-
-                this.log.info(`Sending WhatsApp image via Blockly to ${targetChatId}`);
-                this.log.debug(`Fetch Body: ${JSON.stringify(fetchBody, null, 2)}`);
-            } else {
-                if (!messageText) {
-                    this.log.warn('Message discarded via Blockly: The message text is empty!');
-                    if (obj.callback) {
-                        this.sendTo(obj.from, obj.command, { error: 'Empty message' }, obj.callback);
-                    }
-                    return;
-                }
-                apiUrl = `${serverUrl}/api/sessions/${sessionid}/messages/send-text`;
-                fetchBody = {
-                    chatId: targetChatId,
-                    text: String(messageText),
-                };
-
-                this.log.info(
-                    `Sending WhatsApp text via Blockly [Type: ${chatType}] to ${targetChatId}: '${messageText}'`,
-                );
-            }
-
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: {
-                    'x-api-key': token,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(fetchBody),
-            });
-
-            const textResponse = await response.text();
-            this.log.debug(`Raw Open-WA response: ${textResponse}`);
-            let apiResponseData = {};
-            try {
-                if (textResponse && textResponse.trim()) {
-                    apiResponseData = JSON.parse(textResponse);
-                }
-            } catch (e) {
-                this.log.error(`Could not parse API response as JSON: ${e.message}`);
-                apiResponseData = { rawText: textResponse };
-            }
-            if (response.ok) {
-                this.log.info('Message successfully sent to Open-WA.');
-                const answerObj = {
-                    success: true,
-                    status: response.status,
-                    id: apiResponseData?.messageId || apiResponseData?.id || null,
-                    timestamp: apiResponseData?.timestamp || null,
-                };
-                this.log.debug(`[DEBUG-CHECK] Generated answerObj: ${JSON.stringify(answerObj)}`);
-                this.log.debug(`[DEBUG-CHECK] Is obj.callback present? -> ${!!obj.callback}`);
-                if (obj.callback) {
-                    this.log.debug(`Sending stringified answer to Blockly: ${JSON.stringify(answerObj)}`);
-                    this.sendTo(obj.from, obj.command, JSON.stringify(answerObj), obj.callback);
-                } else {
-                    this.log.warn('No a callback function! Data cannot be returned to the script.');
-                }
-            } else {
-                this.log.error(`Error sending message: Open-WA responded with status ${response.status}`);
-                if (obj.callback) {
-                    const errorObj = {
-                        success: false,
-                        status: response.status,
-                        error: apiResponseData,
-                    };
-                    this.sendTo(obj.from, obj.command, JSON.stringify(errorObj), obj.callback);
-                }
-            }
-        } catch (error) {
-            this.log.error(`Send failed via onMessage: ${error.message}`);
-            if (obj.callback) {
-                this.sendTo(obj.from, obj.command, { error: error.message }, obj.callback);
-            }
-        }
     }
 }
 
