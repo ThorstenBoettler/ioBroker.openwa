@@ -192,7 +192,6 @@ class Openwa extends utils.Adapter {
                     return;
                 }
 
-                apiUrl = `${serverUrl}/api/sessions/${sessionid}/messages/send-image`;
                 fetchBody = {
                     chatId: targetChatId,
                     url: fileData,
