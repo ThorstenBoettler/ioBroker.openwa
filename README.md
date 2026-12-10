@@ -218,6 +218,10 @@ On error:
 ### 0.0.3 (2026-05-24)
 * Adding missing translations
 
+### 0.0.4 (2026-12-10)
+* (ulises2k) Fixed video, audio and document messages being sent to the image endpoint (#10)
+* (Thorsten Böttler) Updated `@iobroker/testing` to 6.x for js-controller 8 compatibility
+
 ---
 
 ## License
