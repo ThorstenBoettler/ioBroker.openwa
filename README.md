@@ -225,7 +225,7 @@ On error:
 * (ulises2k) Fixed video, audio and document messages being sent to the image endpoint (#10)
 * (Thorsten Böttler) Updated `@iobroker/testing` to 6.x for js-controller 8 compatibility
 
-### **WORK IN PROGRESS**
+### 0.1.0 (2026-12-11)
 * (Thorsten Böttler) Fixed: group chats selected in the Blockly block were sent as private chats
 * (Thorsten Böttler) Breaking: the `sendTo` callback now always receives an object, `JSON.parse(result)` is no longer needed
 * (Thorsten Böttler) Connection to Open-WA is re-checked every 60 seconds
