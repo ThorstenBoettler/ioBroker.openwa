@@ -5,10 +5,12 @@
  */
 
 const utils = require('@iobroker/adapter-core');
-const { sendMessage, normalizeServerUrl, REQUEST_TIMEOUT } = require('./lib/send');
+const { sendMessage, normalizeServerUrl } = require('./lib/send');
 
 /** How often the connection to Open-WA is re-checked (ms) */
 const CONNECTION_CHECK_INTERVAL = 60 * 1000;
+/** Timeout for the connection check (ms) */
+const CONNECTION_CHECK_TIMEOUT = 10 * 1000;
 
 class Openwa extends utils.Adapter {
     /**
@@ -24,7 +26,7 @@ class Openwa extends utils.Adapter {
         this.connectionCheckTimer = undefined;
         this.checkRunning = false;
         // last known connection state, null = not checked yet
-        this.connected = null;
+        this.lastConnectionState = null;
 
         this.on('ready', this.onReady.bind(this));
         this.on('message', this.onMessage.bind(this));
@@ -49,8 +51,9 @@ class Openwa extends utils.Adapter {
         }
 
         this.log.info(`Connect to Open-WA Server: ${this.serverUrl}`);
-        await this.checkConnection();
+        // Do not block onReady on the network: start the first check and the interval right away
         this.connectionCheckTimer = this.setInterval(() => this.checkConnection(), CONNECTION_CHECK_INTERVAL);
+        void this.checkConnection();
     }
 
     /**
@@ -65,25 +68,33 @@ class Openwa extends utils.Adapter {
         try {
             let connected = false;
             let reason = '';
+            const url = `${this.serverUrl}/api/auth/validate`;
+            this.log.debug(`Checking connection: POST ${url}`);
             try {
-                const response = await fetch(`${this.serverUrl}/api/auth/validate`, {
+                const response = await fetch(url, {
                     method: 'POST',
                     headers: {
                         'x-api-key': String(this.config.apiToken || ''),
                         'Content-Type': 'application/json',
                     },
-                    signal: AbortSignal.timeout(REQUEST_TIMEOUT),
+                    signal: AbortSignal.timeout(CONNECTION_CHECK_TIMEOUT),
                 });
+                // consume the body so the connection is released
+                await response.text().catch(() => '');
+                this.log.debug(`Connection check answered with status ${response.status}`);
                 connected = response.ok;
                 if (!connected) {
                     reason = `Open-WA responded with status ${response.status} -> Check API Key!`;
                 }
             } catch (error) {
-                reason = error.message;
+                reason =
+                    error.name === 'TimeoutError'
+                        ? `No answer within ${CONNECTION_CHECK_TIMEOUT / 1000} s (is the URL/port correct and Open-WA running?)`
+                        : `${error.message}${error.cause ? ` (${error.cause.code || error.cause.message})` : ''}`;
             }
 
-            if (connected !== this.connected) {
-                this.connected = connected;
+            if (connected !== this.lastConnectionState) {
+                this.lastConnectionState = connected;
                 if (connected) {
                     this.log.info('Successfully connected to Open-WA!');
                 } else {
