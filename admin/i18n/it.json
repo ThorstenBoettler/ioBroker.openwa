@@ -1,5 +1,15 @@
 {
     "TEXT_SERVER_IP": "URL del server Open-WA",
     "TEXT_API_TOKEN": "Token API",
-    "TEXT_SESSION_ID": "ID sessione"
+    "TEXT_SESSION_ID": "ID sessione",
+    "TAB_CONNECTION": "Connessione",
+    "TAB_RECEIVE": "Ricezione",
+    "TEXT_RECEIVE_ENABLED": "Ricevi messaggi",
+    "HELP_RECEIVE_ENABLED": "L'ultimo messaggio viene scritto negli stati sotto received.*",
+    "TEXT_RECEIVE_SELF_CHAT": "Chat con te stesso (\"Messaggio a te stesso\")",
+    "HELP_RECEIVE_SELF_CHAT": "Per una sessione sul tuo numero: i messaggi che scrivi a te stesso vengono inoltrati, le risposte dell'adattatore vengono ignorate",
+    "TEXT_RECEIVE_ALLOWLIST": "Mittenti consentiti",
+    "HELP_RECEIVE_ALLOWLIST": "Numeri di telefono con prefisso internazionale, separati da virgola o a capo. * consente tutti. Vuoto: i messaggi degli altri vengono ignorati",
+    "TEXT_RECEIVE_GROUPS": "Accetta messaggi di gruppo (da mittenti consentiti)",
+    "HELP_RECEIVE_GROUPS": "Disattivato: i messaggi nei gruppi vengono ignorati"
 }

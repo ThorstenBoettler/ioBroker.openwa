@@ -1,5 +1,15 @@
 {
     "TEXT_SERVER_IP": "Open-WA Server URL",
     "TEXT_API_TOKEN": "API Token",
-    "TEXT_SESSION_ID": "Session ID"
+    "TEXT_SESSION_ID": "Session ID",
+    "TAB_CONNECTION": "Connection",
+    "TAB_RECEIVE": "Receive",
+    "TEXT_RECEIVE_ENABLED": "Receive messages",
+    "HELP_RECEIVE_ENABLED": "The last message is written to the states under received.*",
+    "TEXT_RECEIVE_SELF_CHAT": "Chat with yourself (\"Message yourself\")",
+    "HELP_RECEIVE_SELF_CHAT": "For a session on your own number: messages you write to yourself are passed on, replies of the adapter are ignored",
+    "TEXT_RECEIVE_ALLOWLIST": "Allowed senders",
+    "HELP_RECEIVE_ALLOWLIST": "Phone numbers with country code, separated by comma or line break. * allows everyone. Empty: messages from others are ignored",
+    "TEXT_RECEIVE_GROUPS": "Accept group messages (from allowed senders)",
+    "HELP_RECEIVE_GROUPS": "Off: messages in groups are ignored"
 }
