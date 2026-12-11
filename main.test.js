@@ -7,7 +7,7 @@
 const { expect } = require('chai');
 const sinon = require('sinon');
 const { sendMessage, defaultFilename, normalizeServerUrl, normalizeChatId } = require('./lib/send');
-const { checkSession } = require('./lib/connection');
+const { checkSession, resolveContactPhone } = require('./lib/connection');
 
 /**
  * Creates the context sendMessage needs, with a stubbed logger.
@@ -318,6 +318,29 @@ describe('receive: MessageFilter', () => {
         expect(filter.check('message.sent', msg).accept).to.equal(true);
     });
 
+    it('recognises the own chat under a privacy id once its phone number is known', () => {
+        const { filter } = createFilter();
+        const msg = {
+            id: 'L1',
+            from: '4915112345678@c.us',
+            to: '95077758197966@lid',
+            chatId: '95077758197966@lid',
+            fromMe: true,
+            body: 'Status Aquarium?',
+        };
+        expect(filter.idToResolve(msg)).to.equal('95077758197966@lid');
+        expect(filter.check('message.sent', msg).accept).to.equal(false);
+        filter.setIdPhone('95077758197966@lid', '4915112345678');
+        expect(filter.idToResolve(msg)).to.equal('');
+        expect(filter.check('message.sent', { ...msg, id: 'L2' }).accept).to.equal(true);
+
+        const other = { ...msg, id: 'L3', to: '111@lid', chatId: '111@lid' };
+        filter.setIdPhone('111@lid', '4917000000000');
+        expect(filter.idToResolve(other)).to.equal('');
+        expect(filter.check('message.sent', other).accept).to.equal(false);
+        expect(filter.idToResolve({ ...msg, fromMe: false })).to.equal('');
+    });
+
     it('ignores own messages to other chats and when the own chat is disabled', () => {
         const { filter } = createFilter();
         const toOther = { id: 'B', from: own, to: '4917000000000@c.us', chatId: '4917000000000@c.us', fromMe: true };
@@ -428,5 +451,32 @@ describe('receive: EventClient', () => {
 
         client.stop();
         expect(socket.disconnect.calledOnce).to.equal(true);
+    });
+});
+
+describe('resolveContactPhone', () => {
+    afterEach(() => sinon.restore());
+    const ctx = { serverUrl: 'http://openwa:2785', sessionId: 'S1', apiToken: 'secret' };
+
+    it('returns the phone number of a privacy id', async () => {
+        const stub = sinon
+            .stub(global, 'fetch')
+            .resolves(fakeResponse(200, { contactId: '9@lid', phone: '4915112345678' }));
+        expect(await resolveContactPhone(ctx, '9@lid')).to.equal('4915112345678');
+        expect(stub.firstCall.args[0]).to.equal('http://openwa:2785/api/sessions/S1/contacts/9%40lid/phone');
+    });
+
+    it('returns null for an unknown id and throws on errors', async () => {
+        const stub = sinon.stub(global, 'fetch');
+        stub.onFirstCall().resolves(fakeResponse(200, { contactId: '9@lid', phone: null }));
+        stub.onSecondCall().resolves(fakeResponse(409, {}));
+        expect(await resolveContactPhone(ctx, '9@lid')).to.equal(null);
+        let error;
+        try {
+            await resolveContactPhone(ctx, '9@lid');
+        } catch (e) {
+            error = e;
+        }
+        expect(error).to.be.an('error');
     });
 });

@@ -6,7 +6,7 @@
 
 const utils = require('@iobroker/adapter-core');
 const { sendMessage, normalizeServerUrl } = require('./lib/send');
-const { checkSession } = require('./lib/connection');
+const { checkSession, resolveContactPhone } = require('./lib/connection');
 const { EventClient, MessageFilter, toStateValues, withoutMediaData } = require('./lib/receive');
 
 /** How often the connection to Open-WA is re-checked (ms) */
@@ -247,9 +247,29 @@ class Openwa extends utils.Adapter {
         if (!this.messageFilter) {
             return;
         }
+        const idToResolve = this.messageFilter.idToResolve(data);
+        if (idToResolve) {
+            // WhatsApp may hold the chat with yourself under a privacy id: ask Open-WA whose number it is
+            try {
+                const phone = await resolveContactPhone(
+                    {
+                        serverUrl: this.serverUrl,
+                        sessionId: this.sessionId,
+                        apiToken: String(this.config.apiToken || ''),
+                    },
+                    idToResolve,
+                );
+                this.messageFilter.setIdPhone(idToResolve, phone);
+                this.log.debug(`Privacy id ${idToResolve} belongs to ${phone || 'an unknown number'}`);
+            } catch (error) {
+                this.log.warn(`Could not resolve privacy id ${idToResolve}: ${error.message}`);
+            }
+        }
         const decision = this.messageFilter.check(event, data);
         if (!decision.accept) {
-            this.log.debug(`Ignored ${event} ${data.id || ''}: ${decision.reason}`);
+            this.log.debug(
+                `Ignored ${event} ${data.id || ''} (chat ${data.chatId || ''}, from ${data.from || ''}, to ${data.to || ''}): ${decision.reason}`,
+            );
             return;
         }
         const values = toStateValues(data);
