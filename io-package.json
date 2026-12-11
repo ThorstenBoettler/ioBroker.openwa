@@ -169,6 +169,19 @@
 				"def": false
 			},
 			"native": {}
+		},
+		{
+			"_id": "info.sessionStatus",
+			"type": "state",
+			"common": {
+				"role": "info.status",
+				"name": "WhatsApp session status in Open-WA",
+				"type": "string",
+				"read": true,
+				"write": false,
+				"def": "unknown"
+			},
+			"native": {}
 		}
 	]
 }

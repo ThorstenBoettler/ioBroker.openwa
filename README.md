@@ -76,9 +76,9 @@ Open the adapter instance after installation. Three fields need to be filled in:
 |---|---|---|
 | **Open-WA Server URL** | Full URL including port to the Open-WA REST API | `http://192.168.1.100:2785` |
 | **API Token** | The API key of the Open-WA instance (stored encrypted) | `my-secret-token` |
-| **Session ID** | The session ID of the active WhatsApp session in Open-WA | `mySession` |
+| **Session ID** | ID or name of the WhatsApp session in Open-WA (a name is resolved to the ID automatically) | `my-bot` |
 
-After saving, the adapter will automatically attempt to connect to the Open-WA API. The connection is re-checked every 60 seconds. The connection status is visible at the data point `openwa.0.info.connection` and as a green/red indicator in the Admin overview.
+After saving, the adapter will automatically attempt to connect to the Open-WA API. The connection is re-checked every 60 seconds. `openwa.0.info.connection` is only `true` when Open-WA is reachable, the API key is accepted and the WhatsApp session is logged in (status `ready`). If the session waits for a QR code scan or is disconnected, the instance shows as not connected and the log says what to do. The current session status is in `openwa.0.info.sessionStatus`.
 
 ---
 
@@ -104,9 +104,9 @@ The block offers the following options:
 | **Result in** | Variable in which the send result will be stored |
 
 **Note on ChatID:**
-- For private chats: phone number in international format without `+` and without spaces, e.g. `4915112345678`
+- For private chats: phone number in international format with country code, e.g. `4915112345678`. `+`, a leading `00`, spaces and `-` are removed automatically (`+49 151 123-45678` works). Numbers without country code (`0151…`) are rejected.
 - For groups: the internal WhatsApp group ID, e.g. `123456789-1620000000`
-- `@c.us` and `@g.us` are appended automatically if not already present.
+- `@c.us` and `@g.us` are appended automatically. An ID that already contains `@` (e.g. `…@lid`) is used as it is.
 
 ---
 
@@ -202,7 +202,8 @@ On error:
 
 | Data point | Type | Description |
 |---|---|---|
-| `openwa.0.info.connection` | `boolean` | `true` when the connection to the Open-WA API is active |
+| `openwa.0.info.connection` | `boolean` | `true` when Open-WA is reachable and the WhatsApp session is ready |
+| `openwa.0.info.sessionStatus` | `string` | WhatsApp session status from Open-WA: `ready`, `qr_ready`, `disconnected`, … (`unknown` if it cannot be read) |
 
 ---
 
@@ -233,6 +234,13 @@ On error:
 * (Thorsten Böttler) Optional `filename` for media messages, default file name matches the MIME type
 * (Thorsten Böttler) Request timeout, trailing slash in server URL, check for missing session ID, message text only in debug log
 * (Thorsten Böttler) Unit tests for the send logic
+
+### **WORK IN PROGRESS**
+* (Thorsten Böttler) Connection check also checks the WhatsApp session: `info.connection` is only `true` when the session is `ready`, new state `info.sessionStatus`
+* (Thorsten Böttler) Session ID can also be the session name, it is resolved automatically
+* (Thorsten Böttler) Phone numbers with `+`, `00`, spaces or `-` are accepted, IDs with `@` (e.g. `@lid`) are no longer changed
+* (Thorsten Böttler) Recipient numbers are no longer written to the info log
+* (Thorsten Böttler) Fixed Dependabot configuration and auto-merge workflow, type checking passes again
 
 ---
 
