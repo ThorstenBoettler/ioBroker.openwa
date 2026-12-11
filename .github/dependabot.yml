@@ -10,6 +10,11 @@ updates:
     assignees:
       - ThorstenBoettler
     versioning-strategy: increase
+    ignore:
+      # TypeScript majors (7.x is the Go-based rewrite) are not supported by typescript-eslint yet,
+      # see @iobroker/eslint-config. Update manually once it supports the new version.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"
