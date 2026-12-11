@@ -39,7 +39,7 @@
 				"it": "Aggiunto il supporto multilingua per l'interfaccia utente amministratore e i blocchi Blockly",
 				"es": "Añadido soporte multi-idioma para la interfaz de administración y los bloques Blockly",
 				"pl": "Dodano obsługę wielu języków dla panelu administratora i bloków Blockly",
-				"uk": "Додано багатомовну підтримку для інтерфейсу адміністратора oraz блоків Blockly",
+				"uk": "Додано багатомовну підтримку для інтерфейсу адміністратора та блоків Blockly",
 				"zh-cn": "增加了对管理界面和 Blockly 模块的多语言支持"
 		  	},
 		  	"0.0.2": {
@@ -47,7 +47,7 @@
 				"de": "README-Badges und package.json-Dateistruktur optimiert",
 				"ru": "Оптимизированы значки README и конфигурация файлов пакета",
 				"pt": "Otimização dos badges do README e da configuração dos arquivos do pacote",
-				"nl": "README-badges en pakketbestandenconfiguratie geïmplementeerd",
+				"nl": "README-badges en configuratie van de pakketbestanden geoptimaliseerd",
 				"fr": "Optimisation des badges du README et de la configuration des fichiers du paquet",
 				"it": "Ottimizzati i badge del README e la configurazione dei file del pacchetto",
 				"es": "Optimización de las insignias del README y de la configuración de los archivos del paquete",
@@ -72,12 +72,12 @@
 		"titleLang": {
 			"en": "Open-WA WhatsApp",
 			"de": "Open-WA WhatsApp",
-			"ru": "Открытый WhatsApp WhatsApp",
-			"pt": "WhatsApp aberto WA",
-			"nl": "Open WA WhatsApp",
-			"fr": "WhatsApp ouvert-WA",
-			"it": "Apri WA WhatsApp",
-			"es": "WhatsApp WA abierto",
+			"ru": "Open-WA WhatsApp",
+			"pt": "Open-WA WhatsApp",
+			"nl": "Open-WA WhatsApp",
+			"fr": "Open-WA WhatsApp",
+			"it": "Open-WA WhatsApp",
+			"es": "Open-WA WhatsApp",
 			"pl": "Open-WA WhatsApp",
 			"uk": "Open-WA WhatsApp",
 			"zh-cn": "Open-WA WhatsApp"
