@@ -7,7 +7,7 @@
 const { expect } = require('chai');
 const sinon = require('sinon');
 const { sendMessage, toButtonAnswer, defaultFilename, normalizeServerUrl, normalizeChatId } = require('./lib/send');
-const { checkSession } = require('./lib/connection');
+const { checkSession, resolveContactPhone } = require('./lib/connection');
 const { ensureSessionStarted, fetchQrCode, qrCodeHtml } = require('./lib/session');
 const { dockerServerUrl, generateApiKey, isVersionAtLeast, installedPluginVersion } = require('./lib/docker');
 
@@ -446,5 +446,232 @@ describe('toButtonAnswer', () => {
         expect(toButtonAnswer({ success: false, status: 502 })).to.deep.equal({
             error: 'Open-WA responded with status 502',
         });
+    });
+});
+
+describe('receive: phoneDigits / allowlist', () => {
+    const { phoneDigits, parseAllowlist, isAllowedSender } = require('./lib/receive');
+
+    it('phoneDigits handles ids and entered numbers', () => {
+        expect(phoneDigits('4915112345678@c.us')).to.equal('4915112345678');
+        expect(phoneDigits('4915112345678:12@s.whatsapp.net')).to.equal('4915112345678');
+        expect(phoneDigits('+49 151 1234-5678')).to.equal('4915112345678');
+        expect(phoneDigits('0049151')).to.equal('49151');
+        expect(phoneDigits('12345@lid')).to.equal('');
+        expect(phoneDigits('123-456@g.us')).to.equal('');
+        expect(phoneDigits('')).to.equal('');
+    });
+
+    it('parseAllowlist splits on comma, semicolon and lines', () => {
+        const list = parseAllowlist('+49 151 1, 0049152;\n12345@LID\n');
+        expect([...list.entries]).to.deep.equal(['491511', '49152', '12345@lid']);
+        expect(list.all).to.equal(false);
+        expect(parseAllowlist(' * ').all).to.equal(true);
+    });
+
+    it('isAllowedSender matches number, senderPhone and group author', () => {
+        const list = parseAllowlist('4915112345678');
+        expect(isAllowedSender({ from: '4915112345678@c.us' }, list)).to.equal(true);
+        expect(isAllowedSender({ from: '999@lid', senderPhone: '4915112345678' }, list)).to.equal(true);
+        expect(isAllowedSender({ from: '999@lid', senderPhone: null }, list)).to.equal(false);
+        expect(isAllowedSender({ from: '1-2@g.us', isGroup: true, author: '4915112345678@c.us' }, list)).to.equal(true);
+        expect(isAllowedSender({ from: '4915100000000@c.us' }, list)).to.equal(false);
+        expect(isAllowedSender({ from: '4915100000000@c.us' }, parseAllowlist(''))).to.equal(false);
+    });
+});
+
+describe('receive: MessageFilter', () => {
+    const { MessageFilter, toStateValues, withoutMediaData, OWN_SEND_MEMORY } = require('./lib/receive');
+    const own = '4915112345678@c.us';
+
+    /**
+     * @param {Record<string, unknown>} [options] - filter options
+     */
+    function createFilter(options = {}) {
+        let time = 1000000;
+        const filter = new MessageFilter({
+            selfChat: true,
+            groups: false,
+            allowlist: '4917000000000',
+            now: () => time,
+            ...options,
+        });
+        filter.setOwnPhone('4915112345678');
+        return { filter, advance: ms => (time += ms) };
+    }
+
+    it('accepts a message written in the chat with yourself', () => {
+        const { filter } = createFilter();
+        const msg = { id: 'A', from: own, to: own, chatId: own, fromMe: true, body: 'Status Aquarium?' };
+        expect(filter.check('message.sent', msg).accept).to.equal(true);
+    });
+
+    it('recognises the own chat by equal from/to when the chat id is a privacy id', () => {
+        const { filter } = createFilter();
+        filter.setOwnPhone('');
+        const msg = { id: 'A', from: '77@lid', to: '77@lid', chatId: '77@lid', fromMe: true, body: 'x' };
+        expect(filter.check('message.sent', msg).accept).to.equal(true);
+    });
+
+    it('recognises the own chat under a privacy id once its phone number is known', () => {
+        const { filter } = createFilter();
+        const msg = {
+            id: 'L1',
+            from: '4915112345678@c.us',
+            to: '95077758197966@lid',
+            chatId: '95077758197966@lid',
+            fromMe: true,
+            body: 'Status Aquarium?',
+        };
+        expect(filter.idToResolve(msg)).to.equal('95077758197966@lid');
+        expect(filter.check('message.sent', msg).accept).to.equal(false);
+        filter.setIdPhone('95077758197966@lid', '4915112345678');
+        expect(filter.idToResolve(msg)).to.equal('');
+        expect(filter.check('message.sent', { ...msg, id: 'L2' }).accept).to.equal(true);
+
+        const other = { ...msg, id: 'L3', to: '111@lid', chatId: '111@lid' };
+        filter.setIdPhone('111@lid', '4917000000000');
+        expect(filter.idToResolve(other)).to.equal('');
+        expect(filter.check('message.sent', other).accept).to.equal(false);
+        expect(filter.idToResolve({ ...msg, fromMe: false })).to.equal('');
+    });
+
+    it('ignores own messages to other chats and when the own chat is disabled', () => {
+        const { filter } = createFilter();
+        const toOther = { id: 'B', from: own, to: '4917000000000@c.us', chatId: '4917000000000@c.us', fromMe: true };
+        expect(filter.check('message.sent', toOther).accept).to.equal(false);
+        const off = createFilter({ selfChat: false }).filter;
+        expect(off.check('message.sent', { id: 'C', from: own, to: own, chatId: own, fromMe: true }).accept).to.equal(
+            false,
+        );
+    });
+
+    it('ignores the echo of a text the adapter sent, but only once and only for a while', () => {
+        const { filter, advance } = createFilter();
+        const msg = id => ({ id, from: own, to: own, chatId: own, fromMe: true, body: 'Temp: 25 °C' });
+        filter.rememberOwnSend('Temp: 25 °C');
+        expect(filter.check('message.sent', msg('1')).accept).to.equal(false);
+        expect(filter.check('message.sent', msg('2')).accept).to.equal(true);
+        filter.rememberOwnSend('Temp: 25 °C');
+        advance(OWN_SEND_MEMORY + 1);
+        expect(filter.check('message.sent', msg('3')).accept).to.equal(true);
+    });
+
+    it('filters received messages by allowlist, groups and repeats', () => {
+        const { filter } = createFilter();
+        const allowed = { id: 'R1', from: '4917000000000@c.us', chatId: '4917000000000@c.us', body: 'hi' };
+        expect(filter.check('message.received', allowed).accept).to.equal(true);
+        expect(filter.check('message.received', allowed).accept).to.equal(false);
+        expect(filter.check('message.received', { id: 'R2', from: '4918000000000@c.us' }).accept).to.equal(false);
+        const group = { id: 'R3', from: '1-2@g.us', isGroup: true, author: '4917000000000@c.us' };
+        expect(filter.check('message.received', group).accept).to.equal(false);
+        const withGroups = createFilter({ groups: true }).filter;
+        expect(withGroups.check('message.received', group).accept).to.equal(true);
+        expect(filter.check('message.received', { id: 'S', from: 'status@broadcast' }).accept).to.equal(false);
+    });
+
+    it('toStateValues and withoutMediaData', () => {
+        const values = toStateValues({
+            id: 'X',
+            from: '1-2@g.us',
+            chatId: '1-2@g.us',
+            author: '4917000000000@c.us',
+            isGroup: true,
+            body: 'hallo',
+            type: 'chat',
+            timestamp: 1750000000,
+            contact: { pushName: 'Anna' },
+        });
+        expect(values).to.include({
+            text: 'hallo',
+            from: '4917000000000',
+            fromName: 'Anna',
+            chatId: '1-2@g.us',
+            timestamp: 1750000000000,
+            isGroup: true,
+            fromMe: false,
+            messageId: 'X',
+        });
+        const stripped = withoutMediaData({ id: 'M', media: { mimetype: 'image/png', data: 'AAAA' } });
+        expect(stripped.media).to.deep.equal({ mimetype: 'image/png', sizeBytes: 3 });
+    });
+});
+
+describe('receive: EventClient', () => {
+    const { EventClient } = require('./lib/receive');
+    const { EventEmitter } = require('node:events');
+
+    it('subscribes on connect and passes events of its session only', () => {
+        const socket = new EventEmitter();
+        socket.emit = function (name, ...args) {
+            if (name === 'message' && args[0] && args[0].type === 'subscribe') {
+                this.sent = args[0];
+                return true;
+            }
+            return EventEmitter.prototype.emit.call(this, name, ...args);
+        };
+        socket.disconnect = sinon.stub();
+        const io = sinon.stub().returns(socket);
+        const onEvent = sinon.stub();
+        const onConnection = sinon.stub();
+        const client = new EventClient({
+            serverUrl: 'http://openwa:2785',
+            apiToken: 'secret',
+            sessionId: 'S1',
+            events: ['message.received'],
+            onEvent,
+            onConnection,
+            onError: sinon.stub(),
+            io,
+        });
+        client.start();
+        expect(io.firstCall.args[0]).to.equal('http://openwa:2785/events');
+        expect(io.firstCall.args[1].auth).to.deep.equal({ apiKey: 'secret' });
+
+        socket.emit('connect');
+        expect(socket.sent).to.include({ type: 'subscribe', sessionId: 'S1' });
+        socket.emit('message', { type: 'subscribed' });
+        expect(onConnection.calledWith(true)).to.equal(true);
+
+        socket.emit('message', {
+            type: 'event',
+            payload: { event: 'message.received', sessionId: 'S1', data: { id: 1 } },
+        });
+        socket.emit('message', {
+            type: 'event',
+            payload: { event: 'message.received', sessionId: 'S2', data: { id: 2 } },
+        });
+        expect(onEvent.callCount).to.equal(1);
+        expect(onEvent.firstCall.args).to.deep.equal(['message.received', { id: 1 }]);
+
+        client.stop();
+        expect(socket.disconnect.calledOnce).to.equal(true);
+    });
+});
+
+describe('resolveContactPhone', () => {
+    afterEach(() => sinon.restore());
+    const ctx = { serverUrl: 'http://openwa:2785', sessionId: 'S1', apiToken: 'secret' };
+
+    it('returns the phone number of a privacy id', async () => {
+        const stub = sinon
+            .stub(global, 'fetch')
+            .resolves(fakeResponse(200, { contactId: '9@lid', phone: '4915112345678' }));
+        expect(await resolveContactPhone(ctx, '9@lid')).to.equal('4915112345678');
+        expect(stub.firstCall.args[0]).to.equal('http://openwa:2785/api/sessions/S1/contacts/9%40lid/phone');
+    });
+
+    it('returns null for an unknown id and throws on errors', async () => {
+        const stub = sinon.stub(global, 'fetch');
+        stub.onFirstCall().resolves(fakeResponse(200, { contactId: '9@lid', phone: null }));
+        stub.onSecondCall().resolves(fakeResponse(409, {}));
+        expect(await resolveContactPhone(ctx, '9@lid')).to.equal(null);
+        let error;
+        try {
+            await resolveContactPhone(ctx, '9@lid');
+        } catch (e) {
+            error = e;
+        }
+        expect(error).to.be.an('error');
     });
 });

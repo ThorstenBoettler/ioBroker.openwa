@@ -2,9 +2,9 @@
     "i18n": true,
     "type": "tabs",
     "items": {
-        "_tabServer": {
+        "tabConnection": {
             "type": "panel",
-            "label": "TEXT_HEADER_SERVER",
+            "label": "TAB_CONNECTION",
             "items": {
                 "dockerEnabled": {
                     "type": "checkDocker",
@@ -114,7 +114,7 @@
                 }
             }
         },
-        "_tabSession": {
+        "tabSession": {
             "type": "panel",
             "label": "TEXT_HEADER_SESSION",
             "items": {
@@ -170,7 +170,61 @@
                 }
             }
         },
-        "_tabTest": {
+        "tabReceive": {
+            "type": "panel",
+            "label": "TAB_RECEIVE",
+            "items": {
+                "receiveEnabled": {
+                    "type": "checkbox",
+                    "label": "TEXT_RECEIVE_ENABLED",
+                    "help": "HELP_RECEIVE_ENABLED",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6,
+                    "newLine": true
+                },
+                "receiveSelfChat": {
+                    "type": "checkbox",
+                    "label": "TEXT_RECEIVE_SELF_CHAT",
+                    "help": "HELP_RECEIVE_SELF_CHAT",
+                    "disabled": "!data.receiveEnabled",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6,
+                    "newLine": true
+                },
+                "receiveAllowlist": {
+                    "type": "text",
+                    "minRows": 3,
+                    "label": "TEXT_RECEIVE_ALLOWLIST",
+                    "help": "HELP_RECEIVE_ALLOWLIST",
+                    "disabled": "!data.receiveEnabled",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6,
+                    "newLine": true
+                },
+                "receiveGroups": {
+                    "type": "checkbox",
+                    "label": "TEXT_RECEIVE_GROUPS",
+                    "help": "HELP_RECEIVE_GROUPS",
+                    "disabled": "!data.receiveEnabled",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6,
+                    "newLine": true
+                }
+            }
+        },
+        "tabTest": {
             "type": "panel",
             "label": "TEXT_TAB_TEST",
             "items": {

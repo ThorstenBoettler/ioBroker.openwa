@@ -38,6 +38,7 @@ This adapter connects **ioBroker** to a running [Open-WA](https://github.com/rmy
 - [Usage](#usage)
   - [Blockly](#blockly)
   - [JavaScript / Script Adapter](#javascript--script-adapter)
+- [Receiving Messages](#receiving-messages)
 - [Message Types](#message-types)
 - [Data Points](#data-points)
 - [Changelog](#changelog)
@@ -185,6 +186,35 @@ sendTo('openwa.0', 'send', {
 
 ---
 
+## Receiving Messages
+
+Since 0.3.0 the adapter can receive WhatsApp messages, e.g. to ask `Status aquarium?` and answer from a script. Enable it in the instance settings, tab **Receive**:
+
+| Field | Description |
+|---|---|
+| **Receive messages** | Opens a live connection to the Open-WA event stream (Socket.IO, `/events`). No port on the ioBroker side is needed. |
+| **Chat with yourself** | For a session on your **own** number: messages you write in the chat "Message yourself" are passed on. Replies the adapter sends there are recognised and ignored, so a script cannot trigger itself. |
+| **Allowed senders** | Phone numbers with country code (comma or line separated) whose messages are passed on. `*` allows everyone. Empty: messages from other people are ignored. |
+| **Accept group messages** | Off by default. When on, messages of allowed senders in groups are passed on too. |
+
+WhatsApp sometimes identifies senders only by a privacy id (`…@lid`). For the allowlist to match their phone number, set `RESOLVE_LID_TO_PHONE=true` in the `.env` of the Open-WA server and restart it. Alternatively the `…@lid` id can be entered in the allowlist.
+
+The last accepted message is written to the states under `openwa.0.received.*` (see [Data Points](#data-points)). `received.text` is written last and on every message (also when the text is the same), so trigger on it with `change: 'any'`:
+
+```javascript
+on({ id: 'openwa.0.received.text', change: 'any' }, obj => {
+    if (/^status aquarium\??$/i.test(String(obj.state.val).trim())) {
+        const chatId = getState('openwa.0.received.chatId').val;
+        const temp = getState('0_userdata.0.aquarium.temperature').val;
+        sendTo('openwa.0', 'send', { to: chatId, text: `Aquarium: ${temp} °C` });
+    }
+});
+```
+
+Media are not downloaded: `received.type` tells the type (e.g. `image`), the caption is in `received.text`.
+
+---
+
 ## Message Types
 
 | `msgType` | Description | Required fields |
@@ -229,6 +259,17 @@ On error:
 | `openwa.0.info.connection` | `boolean` | `true` when Open-WA is reachable and the WhatsApp session is ready |
 | `openwa.0.info.sessionStatus` | `string` | WhatsApp session status from Open-WA: `ready`, `qr_ready`, `disconnected`, … (`unknown` if it cannot be read) |
 | `openwa.0.info.qrCode` | `string` | QR code to link the session as HTML (`<img>`), empty when no QR code is needed |
+| `openwa.0.info.eventsConnected` | `boolean` | Only with receiving enabled: `true` while the event stream from Open-WA is connected |
+| `openwa.0.received.text` | `string` | Text (or caption) of the last received message, written last |
+| `openwa.0.received.from` | `string` | Sender phone number (or id if no number is known); in groups the author |
+| `openwa.0.received.fromName` | `string` | Sender name as WhatsApp reports it |
+| `openwa.0.received.chatId` | `string` | Chat of the message, use it as `to` for the reply |
+| `openwa.0.received.timestamp` | `number` | Time of the message (ms) |
+| `openwa.0.received.type` | `string` | Message type, e.g. `chat`, `image`, `audio` |
+| `openwa.0.received.isGroup` | `boolean` | Message from a group |
+| `openwa.0.received.fromMe` | `boolean` | Written by yourself in the chat with yourself |
+| `openwa.0.received.messageId` | `string` | WhatsApp message id |
+| `openwa.0.received.json` | `string` | Complete message as JSON (without media data) |
 
 ---
 
@@ -237,16 +278,19 @@ On error:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-
 ### **WORK IN PROGRESS**
+* (@GermanBluefox) Optionally runs Open-WA in Docker (image 0.36.0, managed with `@iobroker/plugin-docker`), the API token for the container is generated automatically
+* (@GermanBluefox) The WhatsApp session can be created, started and linked with a QR code in the new tab "WhatsApp session" of the instance settings; new data point `info.qrCode`
+* (@GermanBluefox) New tab "Test" in the instance settings to send a test message
+* (@GermanBluefox) A missing session is logged as a warning with a hint to the settings instead of an error
+* (@GermanBluefox) Admin 7.7.2 or newer is required
+
+### 0.3.0 (2026-12-11)
+* (Thorsten Böttler) Receive WhatsApp messages: new tab "Receive" with chat with yourself, allowlist and group option; last message in `received.*`, connection in `info.eventsConnected`; session status is updated live
 * (Thorsten Böttler) Admin 7.6.20 or newer is required, the configuration dialog adapts to all screen sizes
 * (Thorsten Böttler) Removed the npm installation instructions from the README, please install via the Admin UI
 * (Thorsten Böttler) Tests also run with Node.js 26, release job uses Node.js 24
 * (Thorsten Böttler) Dependabot with 7-day cooldown and the standard ioBroker auto-merge workflow, `@iobroker/types` and `@types/node` 22 as dev dependencies
-* (@GermanBluefox) Optionally runs Open-WA in Docker (image 0.36.0, managed with `@iobroker/plugin-docker`), the API token for the container is generated automatically
-* (@GermanBluefox) The WhatsApp session can be created, started and linked with a QR code in the instance settings; new data point `info.qrCode`
-* (@GermanBluefox) Admin 7.7.2 or newer is required
-* (@GermanBluefox) The instance settings are split into the tabs Server, WhatsApp session and Test; the Test tab sends a test message
 
 ### 0.2.0 (2026-12-11)
 * (Thorsten Böttler) Connection check also checks the WhatsApp session: `info.connection` is only `true` when the session is `ready`, new state `info.sessionStatus`
@@ -270,20 +314,7 @@ On error:
 * (ulises2k) Fixed video, audio and document messages being sent to the image endpoint (#10)
 * (Thorsten Böttler) Updated `@iobroker/testing` to 6.x for js-controller 8 compatibility
 
-### 0.0.3 (2026-05-24)
-* Adding missing translations
-
-### 0.0.2 (2026-05-23)
-* README.md correction
-
-### 0.0.1 (2026-05-22)
-* (Thorsten Böttler) Initial release
-* Send text, image, video, audio and document messages
-* Blockly integration with full featured block
-* Encrypted storage of the API token
-* Connection status indicator via `info.connection`
-
----
+Older changes can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
 ## License
 

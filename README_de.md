@@ -39,6 +39,7 @@ Dieser Adapter verbindet **ioBroker** mit einer laufenden [Open-WA](https://gith
 - [Verwendung](#verwendung)
   - [Blockly](#blockly)
   - [JavaScript / Skript-Adapter](#javascript--skript-adapter)
+- [Nachrichten empfangen](#nachrichten-empfangen)
 - [Nachrichtentypen](#nachrichtentypen)
 - [Datenpunkte](#datenpunkte)
 - [Changelog](#changelog)
@@ -186,6 +187,35 @@ sendTo('openwa.0', 'send', {
 
 ---
 
+## Nachrichten empfangen
+
+Ab 0.3.0 kann der Adapter WhatsApp-Nachrichten empfangen, z. B. um `Status Aquarium?` zu fragen und per Skript zu antworten. Aktivierung in den Instanz-Einstellungen, Reiter **Empfangen**:
+
+| Feld | Beschreibung |
+|---|---|
+| **Nachrichten empfangen** | Baut eine Live-Verbindung zum Event-Stream von Open-WA auf (Socket.IO, `/events`). Auf der ioBroker-Seite wird kein Port benötigt. |
+| **Chat mit dir selbst** | Für eine Sitzung auf deiner **eigenen** Nummer: Nachrichten, die du im Chat „Nachricht an dich selbst“ schreibst, werden weitergegeben. Antworten, die der Adapter dorthin sendet, werden erkannt und ignoriert, damit sich ein Skript nicht selbst auslöst. |
+| **Erlaubte Absender** | Telefonnummern mit Ländervorwahl (durch Komma oder Zeilenumbruch getrennt), deren Nachrichten weitergegeben werden. `*` erlaubt alle. Leer: Nachrichten anderer werden ignoriert. |
+| **Gruppennachrichten annehmen** | Standardmäßig aus. Wenn an, werden auch Nachrichten erlaubter Absender in Gruppen weitergegeben. |
+
+WhatsApp kennzeichnet Absender teilweise nur mit einer Privacy-ID (`…@lid`). Damit die Allowlist trotzdem über die Telefonnummer greift, `RESOLVE_LID_TO_PHONE=true` in der `.env` des Open-WA-Servers setzen und ihn neu starten. Alternativ kann die `…@lid`-ID in die Allowlist eingetragen werden.
+
+Die letzte angenommene Nachricht steht in den Datenpunkten unter `openwa.0.received.*` (siehe [Datenpunkte](#datenpunkte)). `received.text` wird als letztes und bei jeder Nachricht geschrieben (auch bei gleichem Text), daher mit `change: 'any'` darauf triggern:
+
+```javascript
+on({ id: 'openwa.0.received.text', change: 'any' }, obj => {
+    if (/^status aquarium\??$/i.test(String(obj.state.val).trim())) {
+        const chatId = getState('openwa.0.received.chatId').val;
+        const temp = getState('0_userdata.0.aquarium.temperatur').val;
+        sendTo('openwa.0', 'send', { to: chatId, text: `Aquarium: ${temp} °C` });
+    }
+});
+```
+
+Medien werden nicht heruntergeladen: `received.type` nennt den Typ (z. B. `image`), die Bildunterschrift steht in `received.text`.
+
+---
+
 ## Nachrichtentypen
 
 | `msgType` | Beschreibung | Benötigte Felder |
@@ -230,59 +260,23 @@ Im Fehlerfall:
 | `openwa.0.info.connection` | `boolean` | `true`, wenn Open-WA erreichbar und die WhatsApp-Sitzung bereit ist |
 | `openwa.0.info.sessionStatus` | `string` | Status der WhatsApp-Sitzung in Open-WA: `ready`, `qr_ready`, `disconnected`, … (`unknown`, wenn er nicht lesbar ist) |
 | `openwa.0.info.qrCode` | `string` | QR-Code zum Verknüpfen der Sitzung als HTML (`<img>`), leer, wenn kein QR-Code nötig ist |
+| `openwa.0.info.eventsConnected` | `boolean` | Nur bei aktiviertem Empfang: `true`, solange der Event-Stream von Open-WA verbunden ist |
+| `openwa.0.received.text` | `string` | Text (oder Bildunterschrift) der letzten empfangenen Nachricht, wird als letztes geschrieben |
+| `openwa.0.received.from` | `string` | Telefonnummer des Absenders (oder ID, wenn keine Nummer bekannt ist); in Gruppen der Verfasser |
+| `openwa.0.received.fromName` | `string` | Name des Absenders, wie WhatsApp ihn meldet |
+| `openwa.0.received.chatId` | `string` | Chat der Nachricht, als `to` für die Antwort verwenden |
+| `openwa.0.received.timestamp` | `number` | Zeitpunkt der Nachricht (ms) |
+| `openwa.0.received.type` | `string` | Nachrichtentyp, z. B. `chat`, `image`, `audio` |
+| `openwa.0.received.isGroup` | `boolean` | Nachricht aus einer Gruppe |
+| `openwa.0.received.fromMe` | `boolean` | Von dir selbst im Chat mit dir selbst geschrieben |
+| `openwa.0.received.messageId` | `string` | WhatsApp-Nachrichten-ID |
+| `openwa.0.received.json` | `string` | Komplette Nachricht als JSON (ohne Mediendaten) |
 
 ---
 
 ## Changelog
-<!--
-	Placeholder for the next version (at the beginning of the line):
-	### **WORK IN PROGRESS**
--->
 
-### **WORK IN PROGRESS**
-* (Thorsten Böttler) Admin 7.6.20 oder neuer wird benötigt, der Konfigurationsdialog passt sich an alle Bildschirmgrößen an
-* (Thorsten Böttler) npm-Installationsanleitung aus der README entfernt, bitte über die Admin-Oberfläche installieren
-* (Thorsten Böttler) Tests laufen auch mit Node.js 26, der Release-Job nutzt Node.js 24
-* (Thorsten Böttler) Dependabot mit 7 Tagen Wartezeit und dem Standard-Auto-Merge-Workflow von ioBroker, `@iobroker/types` und `@types/node` 22 als Dev-Abhängigkeiten
-* (@GermanBluefox) Open-WA kann optional in Docker laufen (Image 0.36.0, verwaltet mit `@iobroker/plugin-docker`), das API-Token für den Container wird automatisch erzeugt
-* (@GermanBluefox) Die WhatsApp-Sitzung kann in den Instanzeinstellungen angelegt, gestartet und per QR-Code verknüpft werden; neuer Datenpunkt `info.qrCode`
-* (@GermanBluefox) Admin 7.7.2 oder neuer wird benötigt
-* (@GermanBluefox) Die Instanzeinstellungen sind in die Tabs Server, WhatsApp-Sitzung und Test aufgeteilt; der Tab Test sendet eine Testnachricht
-
-### 0.2.0 (2026-12-11)
-* (Thorsten Böttler) Verbindungsprüfung prüft auch die WhatsApp-Sitzung: `info.connection` ist nur `true`, wenn die Sitzung `ready` ist, neuer Datenpunkt `info.sessionStatus`
-* (Thorsten Böttler) Als Session-ID kann auch der Sitzungsname eingetragen werden, er wird automatisch aufgelöst
-* (Thorsten Böttler) Telefonnummern mit `+`, `00`, Leerzeichen oder `-` werden akzeptiert, IDs mit `@` (z. B. `@lid`) werden nicht mehr verändert
-* (Thorsten Böttler) Empfängernummern stehen nicht mehr im Info-Log
-* (Thorsten Böttler) Übersetzungen des Adaptertitels korrigiert, Adapter-Icon auf 512×512 verkleinert
-* (Thorsten Böttler) Abhängigkeiten aktualisiert
-* (Thorsten Böttler) Dependabot-Konfiguration und Auto-Merge-Workflow repariert, Typprüfung läuft wieder fehlerfrei
-
-### 0.1.0 (2026-12-11)
-* (Thorsten Böttler) Behoben: Im Blockly-Baustein gewählte Gruppenchats wurden als Privatchat gesendet
-* (Thorsten Böttler) Breaking: Der `sendTo`-Callback erhält jetzt immer ein Objekt, `JSON.parse(result)` ist nicht mehr nötig
-* (Thorsten Böttler) Verbindung zu Open-WA wird alle 60 Sekunden geprüft
-* (Thorsten Böttler) API-Token als Passwortfeld und vor anderen Adaptern geschützt
-* (Thorsten Böttler) Optionaler `filename` für Mediennachrichten, Standard-Dateiname passend zum MIME-Type
-* (Thorsten Böttler) Timeout für Anfragen, Slash am Ende der Server-URL, Prüfung auf fehlende Session-ID, Nachrichtentext nur im Debug-Log
-* (Thorsten Böttler) Unit-Tests für die Sendelogik
-
-### 0.0.4 (2026-12-10)
-* (ulises2k) Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben (#10)
-* (Thorsten Böttler) `@iobroker/testing` auf 6.x aktualisiert (Kompatibilität mit js-controller 8)
-
-### 0.0.3 (2026-05-24)
-* Fehlende Übersetzungen hinzugefügt
-
-### 0.0.2 (2026-05-23)
-* README.md aktualisiert
-
-### 0.0.1 (2026-05-22)
-* (Thorsten Böttler) Erstveröffentlichung
-* Senden von Text-, Bild-, Video-, Audio- und Dokumentnachrichten
-* Blockly-Integration mit vollständigem Baustein
-* Verschlüsselte Speicherung des API-Tokens
-* Verbindungsstatusanzeige über `info.connection`
+Der Changelog wird beim Release automatisch gepflegt und steht deshalb nur in der englischen [README.md](README.md#changelog). Ältere Einträge stehen in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
 ---
 

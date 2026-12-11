@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "openwa",
-		"version": "0.2.0",
+		"version": "0.3.0",
 		"news": {
+			"0.3.0": {
+				"en": "Receive WhatsApp messages (chat with yourself, allowlist, groups) into received.* states; session status updated live; admin 7.6.20 required, responsive configuration",
+				"de": "WhatsApp-Nachrichten empfangen (Chat mit dir selbst, Allowlist, Gruppen) in Datenpunkte received.*; Sitzungsstatus wird live aktualisiert; Admin 7.6.20 erforderlich, responsive Konfiguration",
+				"ru": "Получение сообщений WhatsApp (чат с самим собой, список разрешённых, группы) в состояния received.*; статус сессии обновляется в реальном времени; требуется admin 7.6.20, адаптивная конфигурация",
+				"pt": "Receção de mensagens do WhatsApp (conversa consigo mesmo, lista de permitidos, grupos) nos estados received.*; estado da sessão atualizado em tempo real; requer admin 7.6.20, configuração responsiva",
+				"nl": "WhatsApp-berichten ontvangen (chat met jezelf, toegestane afzenders, groepen) in states received.*; sessiestatus wordt live bijgewerkt; admin 7.6.20 vereist, responsieve configuratie",
+				"fr": "Réception des messages WhatsApp (discussion avec vous-même, liste d'autorisation, groupes) dans les états received.* ; état de la session mis à jour en direct ; admin 7.6.20 requis, configuration adaptative",
+				"it": "Ricezione di messaggi WhatsApp (chat con te stesso, lista consentiti, gruppi) negli stati received.*; stato della sessione aggiornato in tempo reale; richiesto admin 7.6.20, configurazione responsive",
+				"es": "Recepción de mensajes de WhatsApp (chat contigo mismo, lista de permitidos, grupos) en los estados received.*; estado de la sesión actualizado en vivo; requiere admin 7.6.20, configuración adaptable",
+				"pl": "Odbieranie wiadomości WhatsApp (czat z samym sobą, lista dozwolonych, grupy) do stanów received.*; status sesji aktualizowany na żywo; wymagany admin 7.6.20, responsywna konfiguracja",
+				"uk": "Отримання повідомлень WhatsApp (чат із собою, список дозволених, групи) у стани received.*; статус сесії оновлюється в реальному часі; потрібен admin 7.6.20, адаптивна конфігурація",
+				"zh-cn": "接收 WhatsApp 消息（与自己的聊天、允许列表、群组）到 received.* 状态；会话状态实时更新；需要 admin 7.6.20，响应式配置"
+			},
 			"0.2.0": {
 				"en": "Connection check now includes the WhatsApp session (new state info.sessionStatus); session name accepted as session ID; phone numbers with +, 00, spaces or - accepted; recipient numbers no longer in the info log; fixed title translations; smaller icon",
 				"de": "Verbindungsprüfung berücksichtigt jetzt die WhatsApp-Sitzung (neuer Datenpunkt info.sessionStatus); Sitzungsname als Session-ID möglich; Telefonnummern mit +, 00, Leerzeichen oder - werden akzeptiert; Empfängernummern nicht mehr im Info-Log; Titelübersetzungen korrigiert; kleineres Icon",
@@ -161,6 +174,10 @@
 		"serverIp": "http://192.168.1.X:2785",
 		"apiToken": "",
 		"sessionID": "",
+		"receiveEnabled": false,
+		"receiveSelfChat": true,
+		"receiveAllowlist": "",
+		"receiveGroups": false,
 		"dockerEnabled": false,
 		"dockerEngine": "whatsapp-web.js",
 		"dockerBind": "127.0.0.1",
