@@ -1,0 +1,15 @@
+# Configure here which dependency updates are merged automatically
+# by .github/workflows/automerge-dependabot.yml.
+# Major updates are never merged automatically.
+- match:
+    # production dependencies: only patch updates
+    dependency_type: production
+    update_type: "semver:patch"
+- match:
+    # development dependencies: patch and minor updates
+    dependency_type: development
+    update_type: "semver:minor"
+- match:
+    # changes only to package-lock.json (transitive dependencies): patch and minor updates
+    dependency_type: package-lock
+    update_type: "semver:minor"

@@ -33,7 +33,7 @@
     "@iobroker/testing": "^6.3.4",
     "@iobroker/types": "^7.2.5",
     "@tsconfig/node22": "^22.0.7",
-    "@types/node": "^26.6.11",
+    "@types/node": "^22.20.8",
     "typescript": "~5.9.3"
   },
   "main": "main.js",
