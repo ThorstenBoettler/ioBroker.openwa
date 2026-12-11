@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "openwa",
-		"version": "0.1.0",
+		"version": "0.2.0",
 		"news": {
+			"0.2.0": {
+				"en": "Connection check now includes the WhatsApp session (new state info.sessionStatus); session name accepted as session ID; phone numbers with +, 00, spaces or - accepted; recipient numbers no longer in the info log; fixed title translations; smaller icon",
+				"de": "Verbindungsprüfung berücksichtigt jetzt die WhatsApp-Sitzung (neuer Datenpunkt info.sessionStatus); Sitzungsname als Session-ID möglich; Telefonnummern mit +, 00, Leerzeichen oder - werden akzeptiert; Empfängernummern nicht mehr im Info-Log; Titelübersetzungen korrigiert; kleineres Icon",
+				"ru": "Проверка соединения теперь учитывает сессию WhatsApp (новое состояние info.sessionStatus); имя сессии можно указать как ID сессии; принимаются номера телефонов с +, 00, пробелами или -; номера получателей больше не пишутся в журнал info; исправлены переводы названия; уменьшенная иконка",
+				"pt": "A verificação da ligação inclui agora a sessão do WhatsApp (novo estado info.sessionStatus); o nome da sessão pode ser usado como ID da sessão; números de telefone com +, 00, espaços ou - são aceites; números dos destinatários já não aparecem no registo info; traduções do título corrigidas; ícone mais pequeno",
+				"nl": "Verbindingscontrole controleert nu ook de WhatsApp-sessie (nieuwe status info.sessionStatus); sessienaam kan als sessie-ID worden gebruikt; telefoonnummers met +, 00, spaties of - worden geaccepteerd; nummers van ontvangers niet meer in het info-log; titelvertalingen gecorrigeerd; kleiner pictogram",
+				"fr": "La vérification de la connexion inclut désormais la session WhatsApp (nouvel état info.sessionStatus) ; le nom de session peut servir d'ID de session ; numéros de téléphone avec +, 00, espaces ou - acceptés ; numéros des destinataires retirés du journal info ; traductions du titre corrigées ; icône plus petite",
+				"it": "Il controllo della connessione ora include la sessione WhatsApp (nuovo stato info.sessionStatus); il nome della sessione può essere usato come ID sessione; accettati numeri di telefono con +, 00, spazi o -; i numeri dei destinatari non compaiono più nel log info; corrette le traduzioni del titolo; icona più piccola",
+				"es": "La comprobación de la conexión ahora incluye la sesión de WhatsApp (nuevo estado info.sessionStatus); el nombre de la sesión puede usarse como ID de sesión; se aceptan números de teléfono con +, 00, espacios o -; los números de los destinatarios ya no aparecen en el registro info; traducciones del título corregidas; icono más pequeño",
+				"pl": "Sprawdzanie połączenia uwzględnia teraz sesję WhatsApp (nowy stan info.sessionStatus); nazwa sesji może służyć jako ID sesji; akceptowane są numery telefonów z +, 00, spacjami lub -; numery odbiorców nie trafiają już do logu info; poprawiono tłumaczenia tytułu; mniejsza ikona",
+				"uk": "Перевірка з'єднання тепер враховує сесію WhatsApp (новий стан info.sessionStatus); назву сесії можна вказати як ID сесії; приймаються номери телефонів із +, 00, пробілами або -; номери одержувачів більше не записуються в журнал info; виправлено переклади назви; менша іконка",
+				"zh-cn": "连接检查现在包括 WhatsApp 会话（新状态 info.sessionStatus）；会话名称可用作会话 ID；接受带 +、00、空格或 - 的电话号码；收件人号码不再写入 info 日志；修正了标题翻译；更小的图标"
+			},
 			"0.1.0": {
 				"en": "Breaking: sendTo callback always receives an object. Fixed group chats from Blockly; connection check every 60 s; API token as password field; optional file name for media",
 				"de": "Breaking: sendTo-Callback erhält immer ein Objekt. Gruppenchats aus Blockly behoben; Verbindungsprüfung alle 60 s; API-Token als Passwortfeld; optionaler Dateiname für Medien",
@@ -41,8 +54,8 @@
 				"pl": "Dodano obsługę wielu języków dla panelu administratora i bloków Blockly",
 				"uk": "Додано багатомовну підтримку для інтерфейсу адміністратора та блоків Blockly",
 				"zh-cn": "增加了对管理界面和 Blockly 模块的多语言支持"
-		  	},
-		  	"0.0.2": {
+			},
+			"0.0.2": {
 				"en": "Optimized README badges and package files configuration",
 				"de": "README-Badges und package.json-Dateistruktur optimiert",
 				"ru": "Оптимизированы значки README и конфигурация файлов пакета",
@@ -138,7 +151,7 @@
 	},
 	"native": {
 		"serverIp": "http://192.168.1.X:2785",
-    	"apiToken": "",
+		"apiToken": "",
 		"sessionID": ""
 	},
 	"encryptedNative": [
