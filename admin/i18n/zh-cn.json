@@ -1,5 +1,27 @@
 {
     "TEXT_SERVER_IP": "Open-WA 服务器 URL",
     "TEXT_API_TOKEN": "API 令牌 (Token)",
-    "TEXT_SESSION_ID": "会话 ID (Session ID)"
+    "TEXT_SESSION_ID": "会话 ID (Session ID)",
+    "TEXT_HEADER_SERVER": "Open-WA 服务器",
+    "TEXT_DOCKER_ENABLED": "在 Docker 中运行 Open-WA（由适配器管理）",
+    "TEXT_DOCKER_ENABLED_HELP": "适配器启动 Open-WA 容器并连接到它。需要 Docker（64 位，amd64 或 arm64）和至少 1 GB 可用内存",
+    "TEXT_ENGINE": "WhatsApp 引擎",
+    "TEXT_ENGINE_HELP": "whatsapp-web.js 在容器中运行浏览器：占用更多内存，被封禁的风险较低。Baileys 占用内存少，但更容易被 WhatsApp 识别",
+    "TEXT_ENGINE_WWEBJS": "whatsapp-web.js（推荐）",
+    "TEXT_ENGINE_BAILEYS": "Baileys（内存占用更少）",
+    "TEXT_DOCKER_BIND": "在此 IP 上发布 Open-WA",
+    "TEXT_DOCKER_BIND_HELP": "127.0.0.1 = 仅限本机访问。选择其他地址可从其他设备打开 Open-WA 控制面板",
+    "TEXT_DOCKER_PORT": "端口",
+    "TEXT_DOCKER_STOP": "实例停止时停止容器",
+    "TEXT_DOCKER_TOKEN_INFO": "适配器会在容器首次启动前生成 API 令牌。Open-WA 会保留此令牌：之后请勿更改。登录 Open-WA 控制面板时也需要它。",
+    "TEXT_HEADER_SESSION": "WhatsApp 会话",
+    "TEXT_SESSION_ID_HELP": "Open-WA 中会话的 ID 或名称。留空：下方按钮将创建会话 'iobroker'",
+    "TEXT_START_SESSION": "启动会话并显示二维码",
+    "TEXT_START_SESSION_HELP": "如果会话尚不存在则创建会话。然后用手机上的 WhatsApp 扫描下方二维码：设置 → 已关联的设备 → 关联新设备",
+    "TEXT_SESSION_STATUS": "会话状态",
+    "TEXT_SESSION_LINKED": "该会话已与 WhatsApp 关联",
+    "TEXT_SCAN_QR_CODE": "用 WhatsApp 扫描下方二维码。如果已自动填入会话名称，请保存设置",
+    "TEXT_NO_SERVER": "未配置 Open-WA 服务器。请先保存设置",
+    "TEXT_CONTAINER_STARTING": "Open-WA 容器仍在启动中。请一分钟后重试",
+    "TEXT_SESSION_ACTION_REQUIRED": "该会话需要处理：请打开 Open-WA 控制面板"
 }

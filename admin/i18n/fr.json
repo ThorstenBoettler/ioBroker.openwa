@@ -1,5 +1,27 @@
 {
     "TEXT_SERVER_IP": "URL du serveur Open-WA",
     "TEXT_API_TOKEN": "Jeton d'API (Token)",
-    "TEXT_SESSION_ID": "ID de session"
+    "TEXT_SESSION_ID": "ID de session",
+    "TEXT_HEADER_SERVER": "Serveur Open-WA",
+    "TEXT_DOCKER_ENABLED": "Exécuter Open-WA dans Docker (géré par l'adaptateur)",
+    "TEXT_DOCKER_ENABLED_HELP": "L'adaptateur démarre le conteneur Open-WA et s'y connecte. Nécessite Docker (64 bits, amd64 ou arm64) et au moins 1 Go de RAM libre",
+    "TEXT_ENGINE": "Moteur WhatsApp",
+    "TEXT_ENGINE_HELP": "whatsapp-web.js exécute un navigateur dans le conteneur : plus de RAM, risque de blocage plus faible. Baileys utilise peu de RAM, mais WhatsApp le détecte plus facilement",
+    "TEXT_ENGINE_WWEBJS": "whatsapp-web.js (recommandé)",
+    "TEXT_ENGINE_BAILEYS": "Baileys (moins de RAM)",
+    "TEXT_DOCKER_BIND": "Publier Open-WA sur l'IP",
+    "TEXT_DOCKER_BIND_HELP": "127.0.0.1 = uniquement depuis cet ordinateur. Choisissez une autre adresse pour ouvrir le tableau de bord Open-WA depuis d'autres appareils",
+    "TEXT_DOCKER_PORT": "Port",
+    "TEXT_DOCKER_STOP": "Arrêter le conteneur lorsque l'instance s'arrête",
+    "TEXT_DOCKER_TOKEN_INFO": "L'adaptateur génère le jeton API avant le premier démarrage du conteneur. Open-WA conserve ce jeton : ne le modifiez plus ensuite. Il sert aussi à se connecter au tableau de bord Open-WA.",
+    "TEXT_HEADER_SESSION": "Session WhatsApp",
+    "TEXT_SESSION_ID_HELP": "ID ou nom de la session dans Open-WA. Vide : le bouton ci-dessous crée la session 'iobroker'",
+    "TEXT_START_SESSION": "Démarrer la session et afficher le code QR",
+    "TEXT_START_SESSION_HELP": "Crée la session si elle n'existe pas encore. Scannez ensuite le code QR ci-dessous avec WhatsApp sur votre téléphone : Paramètres → Appareils connectés → Connecter un appareil",
+    "TEXT_SESSION_STATUS": "État de la session",
+    "TEXT_SESSION_LINKED": "La session est déjà liée à WhatsApp",
+    "TEXT_SCAN_QR_CODE": "Scannez le code QR ci-dessous avec WhatsApp. Si le nom de session a été renseigné, enregistrez les paramètres",
+    "TEXT_NO_SERVER": "Aucun serveur Open-WA configuré. Enregistrez d'abord les paramètres",
+    "TEXT_CONTAINER_STARTING": "Le conteneur Open-WA est encore en cours de démarrage. Réessayez dans une minute",
+    "TEXT_SESSION_ACTION_REQUIRED": "La session nécessite une action : ouvrez le tableau de bord Open-WA"
 }

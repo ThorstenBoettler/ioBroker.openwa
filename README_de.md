@@ -33,6 +33,8 @@ Dieser Adapter verbindet **ioBroker** mit einer laufenden [Open-WA](https://gith
 - [Voraussetzungen](#voraussetzungen)
 - [Installation](#installation)
 - [Konfiguration](#konfiguration)
+  - [Open-WA in Docker](#open-wa-in-docker)
+  - [WhatsApp verknüpfen (QR-Code)](#whatsapp-verknüpfen-qr-code)
 - [Verwendung](#verwendung)
   - [Blockly](#blockly)
   - [JavaScript / Skript-Adapter](#javascript--skript-adapter)
@@ -45,11 +47,11 @@ Dieser Adapter verbindet **ioBroker** mit einer laufenden [Open-WA](https://gith
 
 ## Voraussetzungen
 
-- **ioBroker** mit `js-controller >= 6.0.11` und `admin >= 7.6.20`
+- **ioBroker** mit `js-controller >= 6.0.11` und `admin >= 7.7.2`
 - **Node.js >= 22**
-- Eine laufende **Open-WA**-Instanz mit aktivierter REST-API und einem API-Token
-  - Open-WA muss über HTTP erreichbar sein (z. B. `http://192.168.1.x:2785`)
-  - Es muss mindestens eine WhatsApp-Session aktiv und eingeloggt sein
+- Ein **Open-WA**-Server, entweder
+  - ein vorhandener, über HTTP erreichbar (z. B. `http://192.168.1.x:2785`), mit API-Token, oder
+  - einer, den der Adapter in **Docker** betreibt (siehe [Open-WA in Docker](#open-wa-in-docker))
 
 ---
 
@@ -74,6 +76,29 @@ Nach der Installation die Adapterinstanz öffnen. Es sind drei Felder auszufüll
 | **Session ID** | ID oder Name der WhatsApp-Sitzung in Open-WA (ein Name wird automatisch in die ID übersetzt) | `my-bot` |
 
 Nach dem Speichern versucht der Adapter automatisch, eine Verbindung zur Open-WA-API herzustellen. Die Verbindung wird alle 60 Sekunden erneut geprüft. `openwa.0.info.connection` ist nur `true`, wenn Open-WA erreichbar ist, der API-Key akzeptiert wird und die WhatsApp-Sitzung eingeloggt ist (Status `ready`). Wartet die Sitzung auf einen QR-Scan oder ist sie getrennt, gilt die Instanz als nicht verbunden, und im Log steht, was zu tun ist. Der aktuelle Sitzungsstatus steht in `openwa.0.info.sessionStatus`.
+
+### Open-WA in Docker
+
+Statt Open-WA selbst zu betreiben, kann der Adapter es übernehmen: in den Instanzeinstellungen **Open-WA in Docker ausführen** aktivieren. Die Option wird nur angeboten, wenn auf dem Host der Instanz Docker verfügbar ist.
+
+- Der Adapter startet mit Hilfe von `@iobroker/plugin-docker` das offizielle Image `ghcr.io/rmyndharis/openwa`. Die Version ist fest: Eine neue Open-WA-Version kommt mit einer neuen Adapterversion.
+- Docker wird auf einem **64-Bit**-System benötigt (amd64 oder arm64). Der erste Start lädt das Image herunter (etwa 550 MB, auf der Festplatte mehr) und dauert einige Minuten. Mit der Engine `whatsapp-web.js` braucht Open-WA etwa 300–500 MB RAM pro Sitzung.
+- **WhatsApp-Engine:** `whatsapp-web.js` (empfohlen) betreibt einen Browser im Container: mehr RAM, geringeres Sperrrisiko. `Baileys` braucht wenig RAM, wird von WhatsApp aber leichter erkannt.
+- **IP und Port:** Standardmäßig ist der Container unter `127.0.0.1:2785` erreichbar, also nur von diesem Rechner. Eine andere Adresse wählen, um das Open-WA-Dashboard von anderen Geräten zu öffnen. Das Feld Server-URL wird in diesem Modus nicht verwendet.
+- **API-Token:** Der Adapter erzeugt es vor dem ersten Start des Containers und speichert es verschlüsselt. Open-WA behält das Token seines ersten Starts: danach nicht mehr ändern. Es wird auch für die Anmeldung im Open-WA-Dashboard benötigt.
+- Die Daten von Open-WA, auch die verknüpfte WhatsApp-Sitzung, liegen im Docker-Volume `iob_openwa_0_openwa_data`, das im ioBroker-Backup enthalten ist.
+- Der Container läuft weiter, wenn die Instanz stoppt, außer **Container stoppen, wenn die Instanz stoppt** ist aktiviert. Wird die Docker-Option abgeschaltet, wird der Container gestoppt (nicht gelöscht).
+
+### WhatsApp verknüpfen (QR-Code)
+
+Die Sitzung lässt sich direkt in den Instanzeinstellungen verknüpfen, mit Open-WA in Docker ebenso wie mit einem vorhandenen Server:
+
+1. Einen Sitzungsnamen eintragen (oder das Feld leer lassen, dann wird `iobroker` verwendet).
+2. Auf **Sitzung starten und QR-Code anzeigen** klicken. Der Adapter legt die Sitzung an, falls sie noch nicht existiert, und startet sie.
+3. Den QR-Code unter dem Button mit WhatsApp auf dem Handy scannen: Einstellungen → Verknüpfte Geräte → Gerät hinzufügen.
+4. Wurde der Sitzungsname automatisch eingetragen, die Einstellungen speichern.
+
+Der QR-Code wird alle paar Sekunden erneuert und verschwindet, sobald die Sitzung verknüpft ist (Status `ready`). Er steht auch im Datenpunkt `openwa.0.info.qrCode` (HTML), z. B. um ihn in einer VIS anzuzeigen.
 
 ---
 
@@ -199,6 +224,7 @@ Im Fehlerfall:
 |---|---|---|
 | `openwa.0.info.connection` | `boolean` | `true`, wenn Open-WA erreichbar und die WhatsApp-Sitzung bereit ist |
 | `openwa.0.info.sessionStatus` | `string` | Status der WhatsApp-Sitzung in Open-WA: `ready`, `qr_ready`, `disconnected`, … (`unknown`, wenn er nicht lesbar ist) |
+| `openwa.0.info.qrCode` | `string` | QR-Code zum Verknüpfen der Sitzung als HTML (`<img>`), leer, wenn kein QR-Code nötig ist |
 
 ---
 
@@ -213,6 +239,9 @@ Im Fehlerfall:
 * (Thorsten Böttler) npm-Installationsanleitung aus der README entfernt, bitte über die Admin-Oberfläche installieren
 * (Thorsten Böttler) Tests laufen auch mit Node.js 26, der Release-Job nutzt Node.js 24
 * (Thorsten Böttler) Dependabot mit 7 Tagen Wartezeit und dem Standard-Auto-Merge-Workflow von ioBroker, `@iobroker/types` und `@types/node` 22 als Dev-Abhängigkeiten
+* (@GermanBluefox) Open-WA kann optional in Docker laufen (Image 0.36.0, verwaltet mit `@iobroker/plugin-docker`), das API-Token für den Container wird automatisch erzeugt
+* (@GermanBluefox) Die WhatsApp-Sitzung kann in den Instanzeinstellungen angelegt, gestartet und per QR-Code verknüpft werden; neuer Datenpunkt `info.qrCode`
+* (@GermanBluefox) Admin 7.7.2 oder neuer wird benötigt
 
 ### 0.2.0 (2026-12-11)
 * (Thorsten Böttler) Verbindungsprüfung prüft auch die WhatsApp-Sitzung: `info.connection` ist nur `true`, wenn die Sitzung `ready` ist, neuer Datenpunkt `info.sessionStatus`

@@ -138,6 +138,14 @@
 		},
 		"blockly": true,
 		"messagebox": true,
+		"stopTimeout": 35000,
+		"plugins": {
+			"docker": {
+				"iobDockerComposeFiles": [
+					"docker-compose.yaml"
+				]
+			}
+		},
 		"dependencies": [
 			{
 				"js-controller": ">=6.0.11"
@@ -145,14 +153,19 @@
 		],
 		"globalDependencies": [
 			{
-				"admin": ">=7.6.20"
+				"admin": ">=7.7.2"
 			}
 		]
 	},
 	"native": {
 		"serverIp": "http://192.168.1.X:2785",
 		"apiToken": "",
-		"sessionID": ""
+		"sessionID": "",
+		"dockerEnabled": false,
+		"dockerEngine": "whatsapp-web.js",
+		"dockerBind": "127.0.0.1",
+		"dockerPort": 2785,
+		"dockerStopOnUnload": false
 	},
 	"encryptedNative": [
 		"apiToken"
@@ -193,6 +206,19 @@
 				"read": true,
 				"write": false,
 				"def": "unknown"
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.qrCode",
+			"type": "state",
+			"common": {
+				"role": "html",
+				"name": "QR code to link WhatsApp (HTML)",
+				"type": "string",
+				"read": true,
+				"write": false,
+				"def": ""
 			},
 			"native": {}
 		}

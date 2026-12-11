@@ -1,5 +1,27 @@
 {
     "TEXT_SERVER_IP": "Open-WA Server-URL",
     "TEXT_API_TOKEN": "API-token",
-    "TEXT_SESSION_ID": "Sessie-ID"
+    "TEXT_SESSION_ID": "Sessie-ID",
+    "TEXT_HEADER_SERVER": "Open-WA-server",
+    "TEXT_DOCKER_ENABLED": "Open-WA in Docker uitvoeren (beheerd door de adapter)",
+    "TEXT_DOCKER_ENABLED_HELP": "De adapter start de Open-WA-container en maakt er verbinding mee. Vereist Docker (64 bit, amd64 of arm64) en minstens 1 GB vrij RAM",
+    "TEXT_ENGINE": "WhatsApp-engine",
+    "TEXT_ENGINE_HELP": "whatsapp-web.js draait een browser in de container: meer RAM, kleiner risico op een blokkade. Baileys heeft weinig RAM nodig, maar WhatsApp herkent het makkelijker",
+    "TEXT_ENGINE_WWEBJS": "whatsapp-web.js (aanbevolen)",
+    "TEXT_ENGINE_BAILEYS": "Baileys (minder RAM)",
+    "TEXT_DOCKER_BIND": "Open-WA publiceren op IP",
+    "TEXT_DOCKER_BIND_HELP": "127.0.0.1 = alleen vanaf deze computer. Kies een ander adres om het Open-WA-dashboard vanaf andere apparaten te openen",
+    "TEXT_DOCKER_PORT": "Poort",
+    "TEXT_DOCKER_STOP": "Container stoppen wanneer de instantie stopt",
+    "TEXT_DOCKER_TOKEN_INFO": "De adapter maakt het API-token aan vóór de eerste start van de container. Open-WA bewaart dit token: wijzig het daarna niet meer. Het is ook nodig om in te loggen op het Open-WA-dashboard.",
+    "TEXT_HEADER_SESSION": "WhatsApp-sessie",
+    "TEXT_SESSION_ID_HELP": "ID of naam van de sessie in Open-WA. Leeg: de knop hieronder maakt de sessie 'iobroker' aan",
+    "TEXT_START_SESSION": "Sessie starten en QR-code tonen",
+    "TEXT_START_SESSION_HELP": "Maakt de sessie aan als die nog niet bestaat. Scan daarna de QR-code hieronder met WhatsApp op je telefoon: Instellingen → Gekoppelde apparaten → Apparaat koppelen",
+    "TEXT_SESSION_STATUS": "Sessiestatus",
+    "TEXT_SESSION_LINKED": "De sessie is al gekoppeld aan WhatsApp",
+    "TEXT_SCAN_QR_CODE": "Scan de QR-code hieronder met WhatsApp. Als de sessienaam is ingevuld, sla de instellingen op",
+    "TEXT_NO_SERVER": "Geen Open-WA-server geconfigureerd. Sla eerst de instellingen op",
+    "TEXT_CONTAINER_STARTING": "De Open-WA-container start nog. Probeer het over een minuut opnieuw",
+    "TEXT_SESSION_ACTION_REQUIRED": "De sessie vraagt aandacht: open het Open-WA-dashboard"
 }

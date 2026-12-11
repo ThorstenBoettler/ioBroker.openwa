@@ -1,5 +1,27 @@
 {
     "TEXT_SERVER_IP": "URL do servidor Open-WA",
     "TEXT_API_TOKEN": "Token de API",
-    "TEXT_SESSION_ID": "ID da sessão"
+    "TEXT_SESSION_ID": "ID da sessão",
+    "TEXT_HEADER_SERVER": "Servidor Open-WA",
+    "TEXT_DOCKER_ENABLED": "Executar o Open-WA no Docker (gerido pelo adaptador)",
+    "TEXT_DOCKER_ENABLED_HELP": "O adaptador inicia o contentor Open-WA e liga-se a ele. Requer Docker (64 bits, amd64 ou arm64) e pelo menos 1 GB de RAM livre",
+    "TEXT_ENGINE": "Motor do WhatsApp",
+    "TEXT_ENGINE_HELP": "O whatsapp-web.js executa um navegador no contentor: mais RAM, menor risco de bloqueio. O Baileys precisa de pouca RAM, mas o WhatsApp deteta-o mais facilmente",
+    "TEXT_ENGINE_WWEBJS": "whatsapp-web.js (recomendado)",
+    "TEXT_ENGINE_BAILEYS": "Baileys (menos RAM)",
+    "TEXT_DOCKER_BIND": "Publicar o Open-WA no IP",
+    "TEXT_DOCKER_BIND_HELP": "127.0.0.1 = apenas a partir deste computador. Escolha outro endereço para abrir o painel do Open-WA a partir de outros dispositivos",
+    "TEXT_DOCKER_PORT": "Porta",
+    "TEXT_DOCKER_STOP": "Parar o contentor quando a instância parar",
+    "TEXT_DOCKER_TOKEN_INFO": "O adaptador gera o token da API antes do primeiro arranque do contentor. O Open-WA mantém este token: não o altere depois. Também é necessário para iniciar sessão no painel do Open-WA.",
+    "TEXT_HEADER_SESSION": "Sessão do WhatsApp",
+    "TEXT_SESSION_ID_HELP": "ID ou nome da sessão no Open-WA. Vazio: o botão abaixo cria a sessão 'iobroker'",
+    "TEXT_START_SESSION": "Iniciar sessão e mostrar código QR",
+    "TEXT_START_SESSION_HELP": "Cria a sessão se ainda não existir. Depois leia o código QR abaixo com o WhatsApp no telemóvel: Definições → Dispositivos conectados → Conectar um dispositivo",
+    "TEXT_SESSION_STATUS": "Estado da sessão",
+    "TEXT_SESSION_LINKED": "A sessão já está ligada ao WhatsApp",
+    "TEXT_SCAN_QR_CODE": "Leia o código QR abaixo com o WhatsApp. Se o nome da sessão foi preenchido, guarde as definições",
+    "TEXT_NO_SERVER": "Nenhum servidor Open-WA configurado. Guarde primeiro as definições",
+    "TEXT_CONTAINER_STARTING": "O contentor Open-WA ainda está a iniciar. Tente novamente dentro de um minuto",
+    "TEXT_SESSION_ACTION_REQUIRED": "A sessão precisa de atenção: abra o painel do Open-WA"
 }

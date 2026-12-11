@@ -1,5 +1,27 @@
 {
     "TEXT_SERVER_IP": "Open-WA Server URL",
     "TEXT_API_TOKEN": "API Token",
-    "TEXT_SESSION_ID": "Session ID"
+    "TEXT_SESSION_ID": "Session ID",
+    "TEXT_HEADER_SERVER": "Open-WA-Server",
+    "TEXT_DOCKER_ENABLED": "Open-WA in Docker ausführen (vom Adapter verwaltet)",
+    "TEXT_DOCKER_ENABLED_HELP": "Der Adapter startet den Open-WA-Container und verbindet sich damit. Benötigt Docker (64 Bit, amd64 oder arm64) und mindestens 1 GB freien Arbeitsspeicher",
+    "TEXT_ENGINE": "WhatsApp-Engine",
+    "TEXT_ENGINE_HELP": "whatsapp-web.js betreibt einen Browser im Container: mehr RAM, geringeres Sperrrisiko. Baileys braucht wenig RAM, wird von WhatsApp aber leichter erkannt",
+    "TEXT_ENGINE_WWEBJS": "whatsapp-web.js (empfohlen)",
+    "TEXT_ENGINE_BAILEYS": "Baileys (weniger RAM)",
+    "TEXT_DOCKER_BIND": "Open-WA auf IP bereitstellen",
+    "TEXT_DOCKER_BIND_HELP": "127.0.0.1 = nur von diesem Rechner. Eine andere Adresse wählen, um das Open-WA-Dashboard von anderen Geräten zu öffnen",
+    "TEXT_DOCKER_PORT": "Port",
+    "TEXT_DOCKER_STOP": "Container stoppen, wenn die Instanz stoppt",
+    "TEXT_DOCKER_TOKEN_INFO": "Der Adapter erzeugt das API-Token vor dem ersten Start des Containers. Open-WA behält dieses Token: danach nicht mehr ändern. Es wird auch für die Anmeldung im Open-WA-Dashboard benötigt.",
+    "TEXT_HEADER_SESSION": "WhatsApp-Sitzung",
+    "TEXT_SESSION_ID_HELP": "ID oder Name der Sitzung in Open-WA. Leer: Der Button unten legt die Sitzung 'iobroker' an",
+    "TEXT_START_SESSION": "Sitzung starten und QR-Code anzeigen",
+    "TEXT_START_SESSION_HELP": "Legt die Sitzung an, falls sie noch nicht existiert. Danach den QR-Code unten mit WhatsApp auf dem Handy scannen: Einstellungen → Verknüpfte Geräte → Gerät hinzufügen",
+    "TEXT_SESSION_STATUS": "Sitzungsstatus",
+    "TEXT_SESSION_LINKED": "Die Sitzung ist bereits mit WhatsApp verknüpft",
+    "TEXT_SCAN_QR_CODE": "Den QR-Code unten mit WhatsApp scannen. Wurde der Sitzungsname eingetragen, die Einstellungen speichern",
+    "TEXT_NO_SERVER": "Kein Open-WA-Server konfiguriert. Zuerst die Einstellungen speichern",
+    "TEXT_CONTAINER_STARTING": "Der Open-WA-Container startet noch. In einer Minute erneut versuchen",
+    "TEXT_SESSION_ACTION_REQUIRED": "Die Sitzung erfordert eine Aktion: das Open-WA-Dashboard öffnen"
 }

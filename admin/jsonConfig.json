@@ -2,36 +2,183 @@
     "i18n": true,
     "type": "panel",
     "items": {
+        "_headerServer": {
+            "type": "header",
+            "text": "TEXT_HEADER_SERVER",
+            "size": 3,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "dockerEnabled": {
+            "type": "checkDocker",
+            "label": "TEXT_DOCKER_ENABLED",
+            "help": "TEXT_DOCKER_ENABLED_HELP",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
         "serverIp": {
             "type": "text",
             "label": "TEXT_SERVER_IP",
+            "hidden": "!!data.dockerEnabled",
+            "newLine": true,
             "xs": 12,
             "sm": 12,
             "md": 6,
             "lg": 6,
-            "xl": 6,
-            "newLine": true
+            "xl": 6
+        },
+        "dockerEngine": {
+            "type": "select",
+            "label": "TEXT_ENGINE",
+            "help": "TEXT_ENGINE_HELP",
+            "default": "whatsapp-web.js",
+            "options": [
+                {
+                    "label": "TEXT_ENGINE_WWEBJS",
+                    "value": "whatsapp-web.js"
+                },
+                {
+                    "label": "TEXT_ENGINE_BAILEYS",
+                    "value": "baileys"
+                }
+            ],
+            "hidden": "!data.dockerEnabled",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 6,
+            "xl": 6
+        },
+        "dockerBind": {
+            "type": "ip",
+            "listenOnAllPorts": true,
+            "label": "TEXT_DOCKER_BIND",
+            "help": "TEXT_DOCKER_BIND_HELP",
+            "default": "127.0.0.1",
+            "hidden": "!data.dockerEnabled",
+            "newLine": true,
+            "xs": 12,
+            "sm": 8,
+            "md": 4,
+            "lg": 4,
+            "xl": 4
+        },
+        "dockerPort": {
+            "type": "port",
+            "label": "TEXT_DOCKER_PORT",
+            "default": 2785,
+            "min": 1,
+            "max": 65535,
+            "hidden": "!data.dockerEnabled",
+            "xs": 12,
+            "sm": 4,
+            "md": 2,
+            "lg": 2,
+            "xl": 2
+        },
+        "dockerStopOnUnload": {
+            "type": "checkbox",
+            "label": "TEXT_DOCKER_STOP",
+            "hidden": "!data.dockerEnabled",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 6,
+            "xl": 6
         },
         "apiToken": {
             "type": "password",
             "repeat": false,
+            "visible": true,
             "label": "TEXT_API_TOKEN",
+            "newLine": true,
             "xs": 12,
             "sm": 12,
             "md": 6,
             "lg": 6,
-            "xl": 6,
-            "newLine": true
+            "xl": 6
+        },
+        "_dockerTokenInfo": {
+            "type": "staticText",
+            "text": "TEXT_DOCKER_TOKEN_INFO",
+            "hidden": "!data.dockerEnabled",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_headerSession": {
+            "type": "header",
+            "text": "TEXT_HEADER_SESSION",
+            "size": 3,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
         },
         "sessionID": {
             "type": "text",
             "label": "TEXT_SESSION_ID",
+            "help": "TEXT_SESSION_ID_HELP",
+            "newLine": true,
             "xs": 12,
             "sm": 12,
             "md": 6,
             "lg": 6,
-            "xl": 6,
-            "newLine": true
+            "xl": 6
+        },
+        "_startSession": {
+            "type": "sendTo",
+            "command": "startSession",
+            "jsonData": "{\"session\": \"${data.sessionID}\"}",
+            "label": "TEXT_START_SESSION",
+            "help": "TEXT_START_SESSION_HELP",
+            "variant": "contained",
+            "showProcess": true,
+            "useNative": true,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_sessionStatus": {
+            "type": "state",
+            "oid": "info.sessionStatus",
+            "label": "TEXT_SESSION_STATUS",
+            "narrow": true,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 6,
+            "xl": 6
+        },
+        "_qrCode": {
+            "type": "state",
+            "oid": "info.qrCode",
+            "control": "html",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
         }
     }
 }

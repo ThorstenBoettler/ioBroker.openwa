@@ -1,5 +1,27 @@
 {
     "TEXT_SERVER_IP": "Adres URL serwera Open-WA",
     "TEXT_API_TOKEN": "Token API",
-    "TEXT_SESSION_ID": "ID sesji"
+    "TEXT_SESSION_ID": "ID sesji",
+    "TEXT_HEADER_SERVER": "Serwer Open-WA",
+    "TEXT_DOCKER_ENABLED": "Uruchom Open-WA w Dockerze (zarządzane przez adapter)",
+    "TEXT_DOCKER_ENABLED_HELP": "Adapter uruchamia kontener Open-WA i łączy się z nim. Wymaga Dockera (64 bit, amd64 lub arm64) i co najmniej 1 GB wolnej pamięci RAM",
+    "TEXT_ENGINE": "Silnik WhatsApp",
+    "TEXT_ENGINE_HELP": "whatsapp-web.js uruchamia przeglądarkę w kontenerze: więcej RAM, mniejsze ryzyko blokady. Baileys potrzebuje mało RAM, ale WhatsApp łatwiej go wykrywa",
+    "TEXT_ENGINE_WWEBJS": "whatsapp-web.js (zalecany)",
+    "TEXT_ENGINE_BAILEYS": "Baileys (mniej RAM)",
+    "TEXT_DOCKER_BIND": "Udostępnij Open-WA na IP",
+    "TEXT_DOCKER_BIND_HELP": "127.0.0.1 = tylko z tego komputera. Wybierz inny adres, aby otwierać panel Open-WA z innych urządzeń",
+    "TEXT_DOCKER_PORT": "Port",
+    "TEXT_DOCKER_STOP": "Zatrzymaj kontener, gdy instancja się zatrzyma",
+    "TEXT_DOCKER_TOKEN_INFO": "Adapter generuje token API przed pierwszym uruchomieniem kontenera. Open-WA zachowuje ten token: nie zmieniaj go później. Jest też potrzebny do logowania w panelu Open-WA.",
+    "TEXT_HEADER_SESSION": "Sesja WhatsApp",
+    "TEXT_SESSION_ID_HELP": "ID lub nazwa sesji w Open-WA. Puste: przycisk poniżej utworzy sesję 'iobroker'",
+    "TEXT_START_SESSION": "Uruchom sesję i pokaż kod QR",
+    "TEXT_START_SESSION_HELP": "Tworzy sesję, jeśli jeszcze nie istnieje. Następnie zeskanuj poniższy kod QR w WhatsApp na telefonie: Ustawienia → Połączone urządzenia → Połącz urządzenie",
+    "TEXT_SESSION_STATUS": "Status sesji",
+    "TEXT_SESSION_LINKED": "Sesja jest już połączona z WhatsApp",
+    "TEXT_SCAN_QR_CODE": "Zeskanuj poniższy kod QR w WhatsApp. Jeśli nazwa sesji została uzupełniona, zapisz ustawienia",
+    "TEXT_NO_SERVER": "Nie skonfigurowano serwera Open-WA. Najpierw zapisz ustawienia",
+    "TEXT_CONTAINER_STARTING": "Kontener Open-WA wciąż się uruchamia. Spróbuj ponownie za minutę",
+    "TEXT_SESSION_ACTION_REQUIRED": "Sesja wymaga uwagi: otwórz panel Open-WA"
 }
