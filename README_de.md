@@ -77,9 +77,9 @@ Nach der Installation die Adapterinstanz öffnen. Es sind drei Felder auszufüll
 |---|---|---|
 | **Open-WA Server URL** | Vollständige URL inkl. Port zur Open-WA REST-API | `http://192.168.1.100:2785` |
 | **API Token** | Der API-Schlüssel der Open-WA-Instanz (wird verschlüsselt gespeichert) | `mein-geheimer-token` |
-| **Session ID** | Die Session-ID der aktiven WhatsApp-Sitzung in Open-WA | `mySession` |
+| **Session ID** | ID oder Name der WhatsApp-Sitzung in Open-WA (ein Name wird automatisch in die ID übersetzt) | `my-bot` |
 
-Nach dem Speichern versucht der Adapter automatisch, eine Verbindung zur Open-WA-API herzustellen. Die Verbindung wird alle 60 Sekunden erneut geprüft. Der Verbindungsstatus ist am Datenpunkt `openwa.0.info.connection` sowie am grünen/roten Indikator in der Admin-Übersicht sichtbar.
+Nach dem Speichern versucht der Adapter automatisch, eine Verbindung zur Open-WA-API herzustellen. Die Verbindung wird alle 60 Sekunden erneut geprüft. `openwa.0.info.connection` ist nur `true`, wenn Open-WA erreichbar ist, der API-Key akzeptiert wird und die WhatsApp-Sitzung eingeloggt ist (Status `ready`). Wartet die Sitzung auf einen QR-Scan oder ist sie getrennt, gilt die Instanz als nicht verbunden, und im Log steht, was zu tun ist. Der aktuelle Sitzungsstatus steht in `openwa.0.info.sessionStatus`.
 
 ---
 
@@ -105,9 +105,9 @@ Der Baustein bietet folgende Einstellmöglichkeiten:
 | **Ergebnis in** | Variable, in der das Sendeergebnis gespeichert wird |
 
 **Hinweis zur ChatID:**
-- Für private Chats: Telefonnummer im internationalen Format ohne `+` und ohne Leerzeichen, z. B. `4915112345678`
+- Für private Chats: Telefonnummer im internationalen Format mit Ländervorwahl, z. B. `4915112345678`. `+`, eine führende `00`, Leerzeichen und `-` werden automatisch entfernt (`+49 151 123-45678` funktioniert). Nummern ohne Ländervorwahl (`0151…`) werden abgelehnt.
 - Für Gruppen: Die interne WhatsApp-Gruppen-ID, z. B. `123456789-1620000000`
-- `@c.us` bzw. `@g.us` werden automatisch angehängt, falls nicht vorhanden.
+- `@c.us` bzw. `@g.us` werden automatisch angehängt. Eine ID, die bereits ein `@` enthält (z. B. `…@lid`), wird unverändert verwendet.
 
 ---
 
@@ -203,7 +203,8 @@ Im Fehlerfall:
 
 | Datenpunkt | Typ | Beschreibung |
 |---|---|---|
-| `openwa.0.info.connection` | `boolean` | `true` wenn die Verbindung zur Open-WA-API aktiv ist |
+| `openwa.0.info.connection` | `boolean` | `true`, wenn Open-WA erreichbar und die WhatsApp-Sitzung bereit ist |
+| `openwa.0.info.sessionStatus` | `string` | Status der WhatsApp-Sitzung in Open-WA: `ready`, `qr_ready`, `disconnected`, … (`unknown`, wenn er nicht lesbar ist) |
 
 ---
 
@@ -234,6 +235,13 @@ Im Fehlerfall:
 * (Thorsten Böttler) Optionaler `filename` für Mediennachrichten, Standard-Dateiname passend zum MIME-Type
 * (Thorsten Böttler) Timeout für Anfragen, Slash am Ende der Server-URL, Prüfung auf fehlende Session-ID, Nachrichtentext nur im Debug-Log
 * (Thorsten Böttler) Unit-Tests für die Sendelogik
+
+### **WORK IN PROGRESS**
+* (Thorsten Böttler) Verbindungsprüfung prüft auch die WhatsApp-Sitzung: `info.connection` ist nur `true`, wenn die Sitzung `ready` ist, neuer Datenpunkt `info.sessionStatus`
+* (Thorsten Böttler) Als Session-ID kann auch der Sitzungsname eingetragen werden, er wird automatisch aufgelöst
+* (Thorsten Böttler) Telefonnummern mit `+`, `00`, Leerzeichen oder `-` werden akzeptiert, IDs mit `@` (z. B. `@lid`) werden nicht mehr verändert
+* (Thorsten Böttler) Empfängernummern stehen nicht mehr im Info-Log
+* (Thorsten Böttler) Dependabot-Konfiguration und Auto-Merge-Workflow repariert, Typprüfung läuft wieder fehlerfrei
 
 ---
 

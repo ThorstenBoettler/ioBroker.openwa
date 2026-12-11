@@ -8,12 +8,17 @@ const PORT = 18785;
 /**
  * Starts a fake Open-WA server.
  *
- * @param {boolean} answer - false = accept requests but never answer
+ * @param {string | null} sessionStatus - status of session "session", null = accept requests but never answer
  */
-async function startFakeOpenWa(answer) {
+async function startFakeOpenWa(sessionStatus) {
     const server = http.createServer((req, res) => {
-        if (answer) {
-            res.writeHead(200, { 'Content-Type': 'application/json' });
+        if (sessionStatus === null) {
+            return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        if (req.url === '/api/sessions/session') {
+            res.end(JSON.stringify({ id: 'session', name: 'session', status: sessionStatus }));
+        } else {
             res.end('{"valid":true}');
         }
     });
@@ -24,14 +29,15 @@ async function startFakeOpenWa(answer) {
 // Run integration tests - See https://github.com/ioBroker/testing for a detailed explanation and further options
 tests.integration(path.join(__dirname, '..'), {
     defineAdditionalTests({ suite }) {
-        for (const [name, answer, expected] of [
-            ['Open-WA answers', true, true],
-            ['Open-WA does not answer', false, false],
+        for (const [name, sessionStatus, expected] of [
+            ['session ready', 'ready', true],
+            ['session waits for QR code', 'qr_ready', false],
+            ['Open-WA does not answer', null, false],
         ]) {
             suite(`Connection check: ${name}`, getHarness => {
                 let server;
                 before(async () => {
-                    server = await startFakeOpenWa(answer);
+                    server = await startFakeOpenWa(sessionStatus);
                 });
                 after(() => {
                     server.closeAllConnections();
@@ -46,9 +52,11 @@ tests.integration(path.join(__dirname, '..'), {
                     });
                     await harness.startAdapterAndWait();
                     // the connection check times out after 10 s
-                    await new Promise(resolve => setTimeout(resolve, answer ? 3000 : 12000));
+                    await new Promise(resolve => setTimeout(resolve, sessionStatus === null ? 12000 : 3000));
                     const state = await harness.states.getStateAsync('openwa.0.info.connection');
                     expect(state && state.val).to.equal(expected);
+                    const status = await harness.states.getStateAsync('openwa.0.info.sessionStatus');
+                    expect(status && status.val).to.equal(sessionStatus || 'unknown');
                     await harness.stopAdapter();
                 });
             });

@@ -6,7 +6,8 @@
 
 const { expect } = require('chai');
 const sinon = require('sinon');
-const { sendMessage, defaultFilename, normalizeServerUrl } = require('./lib/send');
+const { sendMessage, defaultFilename, normalizeServerUrl, normalizeChatId } = require('./lib/send');
+const { checkSession } = require('./lib/connection');
 
 /**
  * Creates the context sendMessage needs, with a stubbed logger.
@@ -47,6 +48,98 @@ describe('helpers', () => {
         expect(defaultFilename('audio', 'audio/ogg; codecs=opus')).to.equal('audio.ogg');
         expect(defaultFilename('document', 'application/pdf')).to.equal('document.pdf');
         expect(defaultFilename('document', 'text/csv')).to.equal('document.pdf');
+    });
+});
+
+describe('normalizeChatId', () => {
+    it('keeps ids that already contain @', () => {
+        expect(normalizeChatId('4915112345678@c.us', 'private')).to.deep.equal({ chatId: '4915112345678@c.us' });
+        expect(normalizeChatId('123456789@lid', 'private')).to.deep.equal({ chatId: '123456789@lid' });
+        expect(normalizeChatId('120363000000000000@g.us', 'private')).to.deep.equal({
+            chatId: '120363000000000000@g.us',
+        });
+    });
+
+    it('cleans up phone numbers', () => {
+        expect(normalizeChatId('+49 151 123-456 78', 'private')).to.deep.equal({ chatId: '4915112345678@c.us' });
+        expect(normalizeChatId('0049 (151) 12345678', 'private')).to.deep.equal({ chatId: '4915112345678@c.us' });
+        expect(normalizeChatId(4915112345678, 'private')).to.deep.equal({ chatId: '4915112345678@c.us' });
+    });
+
+    it('rejects numbers without country code and invalid input', () => {
+        expect(normalizeChatId('0151 12345678', 'private')).to.have.property('error');
+        expect(normalizeChatId('Max', 'private')).to.have.property('error');
+        expect(normalizeChatId('  ', 'private')).to.deep.equal({ error: 'Empty recipient' });
+    });
+
+    it('builds group ids', () => {
+        expect(normalizeChatId('123456789-1620000000', 'group')).to.deep.equal({ chatId: '123456789-1620000000@g.us' });
+        expect(normalizeChatId('my group', 'group')).to.have.property('error');
+    });
+});
+
+describe('checkSession', () => {
+    let fetchStub;
+    const ctx = { serverUrl: 'http://openwa:2785', sessionId: 'my-bot', apiToken: 'secret' };
+
+    beforeEach(() => {
+        fetchStub = sinon.stub(global, 'fetch');
+    });
+
+    afterEach(() => {
+        sinon.restore();
+    });
+
+    it('is connected when the session is ready', async () => {
+        fetchStub.resolves(fakeResponse(200, { id: 'my-bot', status: 'ready' }));
+        const result = await checkSession(ctx);
+        expect(result).to.include({ connected: true, status: 'ready', sessionId: 'my-bot' });
+        expect(fetchStub.firstCall.args[0]).to.equal('http://openwa:2785/api/sessions/my-bot');
+    });
+
+    it('is not connected while the session waits for the QR code', async () => {
+        fetchStub.resolves(fakeResponse(200, { id: 'my-bot', status: 'qr_ready' }));
+        const result = await checkSession(ctx);
+        expect(result).to.include({ connected: false, status: 'qr_ready' });
+        expect(result.reason).to.contain('QR');
+    });
+
+    it('resolves a session name to its id', async () => {
+        fetchStub.onFirstCall().resolves(fakeResponse(404, { message: 'not found' }));
+        fetchStub.onSecondCall().resolves(fakeResponse(200, [{ id: 'abc-123', name: 'my-bot', status: 'ready' }]));
+        const result = await checkSession(ctx);
+        expect(result).to.include({ connected: true, sessionId: 'abc-123' });
+        expect(fetchStub.secondCall.args[0]).to.equal('http://openwa:2785/api/sessions?name=my-bot');
+    });
+
+    it('reports an unknown session', async () => {
+        fetchStub.onFirstCall().resolves(fakeResponse(404, { message: 'not found' }));
+        fetchStub.onSecondCall().resolves(fakeResponse(200, []));
+        const result = await checkSession(ctx);
+        expect(result.connected).to.be.false;
+        expect(result.reason).to.contain('not found');
+    });
+
+    it('reports a rejected API key', async () => {
+        fetchStub.resolves(fakeResponse(401, { message: 'Unauthorized' }));
+        const result = await checkSession(ctx);
+        expect(result.connected).to.be.false;
+        expect(result.reason).to.contain('API key');
+    });
+
+    it('falls back to validating the key when it may not read sessions', async () => {
+        fetchStub.onFirstCall().resolves(fakeResponse(403, { message: 'Forbidden' }));
+        fetchStub.onSecondCall().resolves(fakeResponse(200, { valid: true }));
+        const result = await checkSession(ctx);
+        expect(result).to.include({ connected: true, status: 'unknown' });
+        expect(fetchStub.secondCall.args[0]).to.equal('http://openwa:2785/api/auth/validate');
+    });
+
+    it('reports network errors', async () => {
+        fetchStub.rejects(Object.assign(new Error('fetch failed'), { cause: { code: 'ECONNREFUSED' } }));
+        const result = await checkSession(ctx);
+        expect(result.connected).to.be.false;
+        expect(result.reason).to.equal('fetch failed (ECONNREFUSED)');
     });
 });
 

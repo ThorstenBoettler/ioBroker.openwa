@@ -6,11 +6,10 @@
 
 const utils = require('@iobroker/adapter-core');
 const { sendMessage, normalizeServerUrl } = require('./lib/send');
+const { checkSession } = require('./lib/connection');
 
 /** How often the connection to Open-WA is re-checked (ms) */
 const CONNECTION_CHECK_INTERVAL = 60 * 1000;
-/** Timeout for the connection check (ms) */
-const CONNECTION_CHECK_TIMEOUT = 10 * 1000;
 
 class Openwa extends utils.Adapter {
     /**
@@ -25,8 +24,8 @@ class Openwa extends utils.Adapter {
         this.sessionId = '';
         this.connectionCheckTimer = undefined;
         this.checkRunning = false;
-        // last known connection state, null = not checked yet
-        this.lastConnectionState = null;
+        // result of the last connection check, to log only changes
+        this.lastCheckFingerprint = '';
 
         this.on('ready', this.onReady.bind(this));
         this.on('message', this.onMessage.bind(this));
@@ -37,7 +36,21 @@ class Openwa extends utils.Adapter {
      * Is called when databases are connected and adapter received configuration.
      */
     async onReady() {
+        // created by io-package.json on install/update, this covers instances that were not updated yet
+        await this.setObjectNotExistsAsync('info.sessionStatus', {
+            type: 'state',
+            common: {
+                role: 'info.status',
+                name: 'WhatsApp session status in Open-WA',
+                type: 'string',
+                read: true,
+                write: false,
+                def: 'unknown',
+            },
+            native: {},
+        });
         await this.setStateAsync('info.connection', false, true);
+        await this.setStateAsync('info.sessionStatus', 'unknown', true);
 
         this.serverUrl = normalizeServerUrl(this.config.serverIp);
         this.sessionId = String(this.config.sessionID || '').trim();
@@ -57,8 +70,8 @@ class Openwa extends utils.Adapter {
     }
 
     /**
-     * Checks the connection to Open-WA and updates info.connection.
-     * Logs only when the connection state changes, so the periodic check does not flood the log.
+     * Checks Open-WA and the WhatsApp session, updates info.connection and info.sessionStatus.
+     * Logs only when something changes, so the periodic check does not flood the log.
      */
     async checkConnection() {
         if (this.checkRunning) {
@@ -66,43 +79,32 @@ class Openwa extends utils.Adapter {
         }
         this.checkRunning = true;
         try {
-            let connected = false;
-            let reason = '';
-            const url = `${this.serverUrl}/api/auth/validate`;
-            this.log.debug(`Checking connection: POST ${url}`);
-            try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'x-api-key': String(this.config.apiToken || ''),
-                        'Content-Type': 'application/json',
-                    },
-                    signal: AbortSignal.timeout(CONNECTION_CHECK_TIMEOUT),
-                });
-                // consume the body so the connection is released
-                await response.text().catch(() => '');
-                this.log.debug(`Connection check answered with status ${response.status}`);
-                connected = response.ok;
-                if (!connected) {
-                    reason = `Open-WA responded with status ${response.status} -> Check API Key!`;
-                }
-            } catch (error) {
-                reason =
-                    error.name === 'TimeoutError'
-                        ? `No answer within ${CONNECTION_CHECK_TIMEOUT / 1000} s (is the URL/port correct and Open-WA running?)`
-                        : `${error.message}${error.cause ? ` (${error.cause.code || error.cause.message})` : ''}`;
+            this.log.debug(`Checking connection to ${this.serverUrl}, session '${this.sessionId}'`);
+            const result = await checkSession({
+                serverUrl: this.serverUrl,
+                sessionId: this.sessionId,
+                apiToken: String(this.config.apiToken || ''),
+            });
+
+            if (result.sessionId && result.sessionId !== this.sessionId) {
+                this.sessionId = result.sessionId;
             }
 
-            if (connected !== this.lastConnectionState) {
-                this.lastConnectionState = connected;
-                if (connected) {
-                    this.log.info('Successfully connected to Open-WA!');
-                } else {
-                    this.log.error(`Connection to Open-WA failed: ${reason}`);
+            const fingerprint = `${result.connected}|${result.status}|${result.reason}`;
+            if (fingerprint !== this.lastCheckFingerprint) {
+                this.lastCheckFingerprint = fingerprint;
+                if (result.notice) {
+                    this.log.info(result.notice);
                 }
-                await this.setStateAsync('info.connection', connected, true);
-            } else if (!connected) {
-                this.log.debug(`Connection to Open-WA still failing: ${reason}`);
+                if (result.connected) {
+                    this.log.info(`Successfully connected to Open-WA, WhatsApp session status: ${result.status}`);
+                } else {
+                    this.log.error(`Connection to Open-WA failed: ${result.reason}`);
+                }
+                await this.setStateAsync('info.sessionStatus', result.status, true);
+                await this.setStateAsync('info.connection', result.connected, true);
+            } else if (!result.connected) {
+                this.log.debug(`Connection to Open-WA still failing: ${result.reason}`);
             }
         } catch (error) {
             this.log.error(`Connection check failed: ${error.message}`);
