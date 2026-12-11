@@ -1,5 +1,15 @@
 {
     "TEXT_SERVER_IP": "Open-WA Server-URL",
     "TEXT_API_TOKEN": "API-token",
-    "TEXT_SESSION_ID": "Sessie-ID"
+    "TEXT_SESSION_ID": "Sessie-ID",
+    "TAB_CONNECTION": "Verbinding",
+    "TAB_RECEIVE": "Ontvangen",
+    "TEXT_RECEIVE_ENABLED": "Berichten ontvangen",
+    "HELP_RECEIVE_ENABLED": "Het laatste bericht wordt in de states onder received.* geschreven",
+    "TEXT_RECEIVE_SELF_CHAT": "Chat met jezelf (\"Bericht aan jezelf\")",
+    "HELP_RECEIVE_SELF_CHAT": "Voor een sessie op je eigen nummer: berichten die je aan jezelf schrijft worden doorgegeven, antwoorden van de adapter worden genegeerd",
+    "TEXT_RECEIVE_ALLOWLIST": "Toegestane afzenders",
+    "HELP_RECEIVE_ALLOWLIST": "Telefoonnummers met landcode, gescheiden door komma of regeleinde. * staat iedereen toe. Leeg: berichten van anderen worden genegeerd",
+    "TEXT_RECEIVE_GROUPS": "Groepsberichten accepteren (van toegestane afzenders)",
+    "HELP_RECEIVE_GROUPS": "Uit: berichten in groepen worden genegeerd"
 }

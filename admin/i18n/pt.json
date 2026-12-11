@@ -1,5 +1,15 @@
 {
     "TEXT_SERVER_IP": "URL do servidor Open-WA",
     "TEXT_API_TOKEN": "Token de API",
-    "TEXT_SESSION_ID": "ID da sessão"
+    "TEXT_SESSION_ID": "ID da sessão",
+    "TAB_CONNECTION": "Ligação",
+    "TAB_RECEIVE": "Receber",
+    "TEXT_RECEIVE_ENABLED": "Receber mensagens",
+    "HELP_RECEIVE_ENABLED": "A última mensagem é escrita nos estados em received.*",
+    "TEXT_RECEIVE_SELF_CHAT": "Conversa consigo mesmo (\"Mensagem para si\")",
+    "HELP_RECEIVE_SELF_CHAT": "Para uma sessão no seu próprio número: as mensagens que escreve para si são encaminhadas, as respostas do adaptador são ignoradas",
+    "TEXT_RECEIVE_ALLOWLIST": "Remetentes permitidos",
+    "HELP_RECEIVE_ALLOWLIST": "Números de telefone com código do país, separados por vírgula ou quebra de linha. * permite todos. Vazio: mensagens de outros são ignoradas",
+    "TEXT_RECEIVE_GROUPS": "Aceitar mensagens de grupo (de remetentes permitidos)",
+    "HELP_RECEIVE_GROUPS": "Desligado: as mensagens em grupos são ignoradas"
 }

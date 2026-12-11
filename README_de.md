@@ -36,6 +36,7 @@ Dieser Adapter verbindet **ioBroker** mit einer laufenden [Open-WA](https://gith
 - [Verwendung](#verwendung)
   - [Blockly](#blockly)
   - [JavaScript / Skript-Adapter](#javascript--skript-adapter)
+- [Nachrichten empfangen](#nachrichten-empfangen)
 - [Nachrichtentypen](#nachrichtentypen)
 - [Datenpunkte](#datenpunkte)
 - [Changelog](#changelog)
@@ -156,6 +157,35 @@ sendTo('openwa.0', 'send', {
 
 ---
 
+## Nachrichten empfangen
+
+Ab 0.3.0 kann der Adapter WhatsApp-Nachrichten empfangen, z. B. um `Status Aquarium?` zu fragen und per Skript zu antworten. Aktivierung in den Instanz-Einstellungen, Reiter **Empfangen**:
+
+| Feld | Beschreibung |
+|---|---|
+| **Nachrichten empfangen** | Baut eine Live-Verbindung zum Event-Stream von Open-WA auf (Socket.IO, `/events`). Auf der ioBroker-Seite wird kein Port benötigt. |
+| **Chat mit dir selbst** | Für eine Sitzung auf deiner **eigenen** Nummer: Nachrichten, die du im Chat „Nachricht an dich selbst“ schreibst, werden weitergegeben. Antworten, die der Adapter dorthin sendet, werden erkannt und ignoriert, damit sich ein Skript nicht selbst auslöst. |
+| **Erlaubte Absender** | Telefonnummern mit Ländervorwahl (durch Komma oder Zeilenumbruch getrennt), deren Nachrichten weitergegeben werden. `*` erlaubt alle. Leer: Nachrichten anderer werden ignoriert. |
+| **Gruppennachrichten annehmen** | Standardmäßig aus. Wenn an, werden auch Nachrichten erlaubter Absender in Gruppen weitergegeben. |
+
+WhatsApp kennzeichnet Absender teilweise nur mit einer Privacy-ID (`…@lid`). Damit die Allowlist trotzdem über die Telefonnummer greift, `RESOLVE_LID_TO_PHONE=true` in der `.env` des Open-WA-Servers setzen und ihn neu starten. Alternativ kann die `…@lid`-ID in die Allowlist eingetragen werden.
+
+Die letzte angenommene Nachricht steht in den Datenpunkten unter `openwa.0.received.*` (siehe [Datenpunkte](#datenpunkte)). `received.text` wird als letztes und bei jeder Nachricht geschrieben (auch bei gleichem Text), daher mit `change: 'any'` darauf triggern:
+
+```javascript
+on({ id: 'openwa.0.received.text', change: 'any' }, obj => {
+    if (/^status aquarium\??$/i.test(String(obj.state.val).trim())) {
+        const chatId = getState('openwa.0.received.chatId').val;
+        const temp = getState('0_userdata.0.aquarium.temperatur').val;
+        sendTo('openwa.0', 'send', { to: chatId, text: `Aquarium: ${temp} °C` });
+    }
+});
+```
+
+Medien werden nicht heruntergeladen: `received.type` nennt den Typ (z. B. `image`), die Bildunterschrift steht in `received.text`.
+
+---
+
 ## Nachrichtentypen
 
 | `msgType` | Beschreibung | Benötigte Felder |
@@ -199,6 +229,17 @@ Im Fehlerfall:
 |---|---|---|
 | `openwa.0.info.connection` | `boolean` | `true`, wenn Open-WA erreichbar und die WhatsApp-Sitzung bereit ist |
 | `openwa.0.info.sessionStatus` | `string` | Status der WhatsApp-Sitzung in Open-WA: `ready`, `qr_ready`, `disconnected`, … (`unknown`, wenn er nicht lesbar ist) |
+| `openwa.0.info.eventsConnected` | `boolean` | Nur bei aktiviertem Empfang: `true`, solange der Event-Stream von Open-WA verbunden ist |
+| `openwa.0.received.text` | `string` | Text (oder Bildunterschrift) der letzten empfangenen Nachricht, wird als letztes geschrieben |
+| `openwa.0.received.from` | `string` | Telefonnummer des Absenders (oder ID, wenn keine Nummer bekannt ist); in Gruppen der Verfasser |
+| `openwa.0.received.fromName` | `string` | Name des Absenders, wie WhatsApp ihn meldet |
+| `openwa.0.received.chatId` | `string` | Chat der Nachricht, als `to` für die Antwort verwenden |
+| `openwa.0.received.timestamp` | `number` | Zeitpunkt der Nachricht (ms) |
+| `openwa.0.received.type` | `string` | Nachrichtentyp, z. B. `chat`, `image`, `audio` |
+| `openwa.0.received.isGroup` | `boolean` | Nachricht aus einer Gruppe |
+| `openwa.0.received.fromMe` | `boolean` | Von dir selbst im Chat mit dir selbst geschrieben |
+| `openwa.0.received.messageId` | `string` | WhatsApp-Nachrichten-ID |
+| `openwa.0.received.json` | `string` | Komplette Nachricht als JSON (ohne Mediendaten) |
 
 ---
 
@@ -208,7 +249,8 @@ Im Fehlerfall:
 	### **WORK IN PROGRESS**
 -->
 
-### **WORK IN PROGRESS**
+### 0.3.0 (2026-12-11)
+* (Thorsten Böttler) WhatsApp-Nachrichten empfangen: neuer Reiter „Empfangen“ mit Chat mit dir selbst, Allowlist und Gruppen-Option; letzte Nachricht in `received.*`, Verbindung in `info.eventsConnected`; Sitzungsstatus wird live aktualisiert
 * (Thorsten Böttler) Admin 7.6.20 oder neuer wird benötigt, der Konfigurationsdialog passt sich an alle Bildschirmgrößen an
 * (Thorsten Böttler) npm-Installationsanleitung aus der README entfernt, bitte über die Admin-Oberfläche installieren
 * (Thorsten Böttler) Tests laufen auch mit Node.js 26, der Release-Job nutzt Node.js 24
