@@ -44,7 +44,7 @@ This adapter connects **ioBroker** to a running [Open-WA](https://github.com/rmy
 
 ## Requirements
 
-- **ioBroker** with `js-controller >= 6.0.11` and `admin >= 7.6.17`
+- **ioBroker** with `js-controller >= 6.0.11` and `admin >= 7.6.20`
 - **Node.js >= 22**
 - A running **Open-WA** instance with REST API enabled and an API token configured
   - Open-WA must be reachable via HTTP (e.g. `http://192.168.1.x:2785`)
@@ -208,7 +208,7 @@ On error:
 -->
 
 ### **WORK IN PROGRESS**
-* (Thorsten Böttler) Admin 7.6.17 or newer is required, the configuration dialog adapts to all screen sizes
+* (Thorsten Böttler) Admin 7.6.20 or newer is required, the configuration dialog adapts to all screen sizes
 * (Thorsten Böttler) Removed the npm installation instructions from the README, please install via the Admin UI
 * (Thorsten Böttler) Tests also run with Node.js 26, release job uses Node.js 24
 * (Thorsten Böttler) Dependabot with 7-day cooldown and the standard ioBroker auto-merge workflow, `@iobroker/types` and `@types/node` 22 as dev dependencies

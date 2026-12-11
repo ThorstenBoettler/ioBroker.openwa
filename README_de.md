@@ -45,7 +45,7 @@ Dieser Adapter verbindet **ioBroker** mit einer laufenden [Open-WA](https://gith
 
 ## Voraussetzungen
 
-- **ioBroker** mit `js-controller >= 6.0.11` und `admin >= 7.6.17`
+- **ioBroker** mit `js-controller >= 6.0.11` und `admin >= 7.6.20`
 - **Node.js >= 22**
 - Eine laufende **Open-WA**-Instanz mit aktivierter REST-API und einem API-Token
   - Open-WA muss über HTTP erreichbar sein (z. B. `http://192.168.1.x:2785`)
@@ -209,7 +209,7 @@ Im Fehlerfall:
 -->
 
 ### **WORK IN PROGRESS**
-* (Thorsten Böttler) Admin 7.6.17 oder neuer wird benötigt, der Konfigurationsdialog passt sich an alle Bildschirmgrößen an
+* (Thorsten Böttler) Admin 7.6.20 oder neuer wird benötigt, der Konfigurationsdialog passt sich an alle Bildschirmgrößen an
 * (Thorsten Böttler) npm-Installationsanleitung aus der README entfernt, bitte über die Admin-Oberfläche installieren
 * (Thorsten Böttler) Tests laufen auch mit Node.js 26, der Release-Job nutzt Node.js 24
 * (Thorsten Böttler) Dependabot mit 7 Tagen Wartezeit und dem Standard-Auto-Merge-Workflow von ioBroker, `@iobroker/types` und `@types/node` 22 als Dev-Abhängigkeiten
