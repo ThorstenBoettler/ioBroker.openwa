@@ -3,14 +3,21 @@ updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: monthly
-      time: "00:05"
+      # monthly on the 9th at 04:23, a "random" time to spread the load
+      interval: cron
+      cronjob: "23 4 9 * *"
       timezone: Europe/Berlin
-    open-pull-requests-limit: 5
+    # wait 7 days before proposing a new release (supply chain protection)
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 15
     assignees:
       - ThorstenBoettler
     versioning-strategy: increase
     ignore:
+      # @types/node must match the minimum supported Node.js version (engines: >= 22)
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
       # TypeScript majors (7.x is the Go-based rewrite) are not supported by typescript-eslint yet,
       # see @iobroker/eslint-config. Update manually once it supports the new version.
       - dependency-name: "typescript"
@@ -19,9 +26,11 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: monthly
-      time: "00:05"
+      interval: cron
+      cronjob: "23 4 9 * *"
       timezone: Europe/Berlin
-    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 15
     assignees:
       - ThorstenBoettler

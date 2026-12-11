@@ -45,7 +45,7 @@ Dieser Adapter verbindet **ioBroker** mit einer laufenden [Open-WA](https://gith
 
 ## Voraussetzungen
 
-- **ioBroker** mit `js-controller >= 6.0.11` und `admin >= 7.0.23`
+- **ioBroker** mit `js-controller >= 6.0.11` und `admin >= 7.6.20`
 - **Node.js >= 22**
 - Eine laufende **Open-WA**-Instanz mit aktivierter REST-API und einem API-Token
   - Open-WA muss über HTTP erreichbar sein (z. B. `http://192.168.1.x:2785`)
@@ -60,12 +60,6 @@ Den Adapter über die **ioBroker Admin-Oberfläche** installieren:
 1. Admin → Adapter → Suche nach `openwa`
 2. Auf „Installieren" klicken
 3. Eine neue Instanz anlegen
-
-Alternativ per npm:
-
-```bash
-npm install iobroker.openwa
-```
 
 ---
 
@@ -213,6 +207,12 @@ Im Fehlerfall:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+* (Thorsten Böttler) Admin 7.6.20 oder neuer wird benötigt, der Konfigurationsdialog passt sich an alle Bildschirmgrößen an
+* (Thorsten Böttler) npm-Installationsanleitung aus der README entfernt, bitte über die Admin-Oberfläche installieren
+* (Thorsten Böttler) Tests laufen auch mit Node.js 26, der Release-Job nutzt Node.js 24
+* (Thorsten Böttler) Dependabot mit 7 Tagen Wartezeit und dem Standard-Auto-Merge-Workflow von ioBroker, `@iobroker/types` und `@types/node` 22 als Dev-Abhängigkeiten
 
 ### 0.2.0 (2026-12-11)
 * (Thorsten Böttler) Verbindungsprüfung prüft auch die WhatsApp-Sitzung: `info.connection` ist nur `true`, wenn die Sitzung `ready` ist, neuer Datenpunkt `info.sessionStatus`

@@ -5,23 +5,32 @@
         "serverIp": {
             "type": "text",
             "label": "TEXT_SERVER_IP",
+            "xs": 12,
             "sm": 12,
             "md": 6,
+            "lg": 6,
+            "xl": 6,
             "newLine": true
         },
         "apiToken": {
             "type": "password",
             "repeat": false,
             "label": "TEXT_API_TOKEN",
+            "xs": 12,
             "sm": 12,
             "md": 6,
+            "lg": 6,
+            "xl": 6,
             "newLine": true
         },
         "sessionID": {
             "type": "text",
             "label": "TEXT_SESSION_ID",
+            "xs": 12,
             "sm": 12,
             "md": 6,
+            "lg": 6,
+            "xl": 6,
             "newLine": true
         }
     }
