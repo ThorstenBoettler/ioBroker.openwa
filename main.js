@@ -116,12 +116,6 @@ class Openwa extends utils.Adapter {
                 return;
             }
         }
-        if (!this.sessionId) {
-            this.log.warn(
-                'No session ID has been entered. Create a session in the instance settings or enter the ID or name of an existing one!',
-            );
-        }
-
         this.log.info(`Connect to Open-WA Server: ${this.serverUrl}`);
         // Do not block onReady on the network: start the first check and the interval right away
         this.connectionCheckTimer = this.setInterval(() => this.checkConnection(), CONNECTION_CHECK_INTERVAL);
@@ -221,13 +215,9 @@ class Openwa extends utils.Adapter {
                 this.sessionId = result.sessionId;
             }
 
-            // A new container needs a while until Open-WA answers: check more often and do not report errors yet
-            if (
-                this.dockerMode &&
-                !result.connected &&
-                result.status === 'unknown' &&
-                Date.now() - this.dockerReadyAt < DOCKER_BOOT_TIME
-            ) {
+            // A new container needs a while until Open-WA answers: check more often and do not report errors yet.
+            // Only while it does not answer at all - any answer is reported right away.
+            if (this.dockerMode && result.unreachable && Date.now() - this.dockerReadyAt < DOCKER_BOOT_TIME) {
                 this.log.debug(`Open-WA in the container is not ready yet: ${result.reason}`);
                 if (this.bootCheckTimer) {
                     this.clearTimeout(this.bootCheckTimer);
@@ -247,6 +237,10 @@ class Openwa extends utils.Adapter {
                 }
                 if (result.connected) {
                     this.log.info(`Successfully connected to Open-WA, WhatsApp session status: ${result.status}`);
+                } else if (result.noSession) {
+                    this.log.warn(
+                        'Open-WA is reachable and accepts the API token, but no WhatsApp session is configured. Create it with "Start session and show QR code" in the instance settings, or enter the ID or name of an existing session',
+                    );
                 } else {
                     this.log.error(`Connection to Open-WA failed: ${this.withDockerHint(result)}`);
                 }
@@ -270,7 +264,7 @@ class Openwa extends utils.Adapter {
     /**
      * Adds a hint for the container to the reason of a failed check.
      *
-     * @param {{status: string, reason: string}} result - result of the check
+     * @param {{reason: string, unreachable?: boolean}} result - result of the check
      * @returns {string} reason
      */
     withDockerHint(result) {
@@ -280,7 +274,7 @@ class Openwa extends utils.Adapter {
         if (/status 401/.test(result.reason)) {
             return `${result.reason}. Open-WA keeps the API token of its first start: if the token was changed afterwards, enter the old one again`;
         }
-        if (result.status === 'unknown') {
+        if (result.unreachable) {
             return `${result.reason}. Check the Open-WA container in the log and with "docker ps"`;
         }
         return result.reason;

@@ -142,6 +142,22 @@ describe('checkSession', () => {
         const result = await checkSession(ctx);
         expect(result.connected).to.be.false;
         expect(result.reason).to.equal('fetch failed (ECONNREFUSED)');
+        expect(result.unreachable).to.be.true;
+    });
+
+    it('reports a reachable server without configured session as such, not as unreachable', async () => {
+        fetchStub.resolves(fakeResponse(200, { valid: true }));
+        const result = await checkSession({ ...ctx, sessionId: '' });
+        expect(result).to.include({ connected: false, noSession: true });
+        expect(result.unreachable).to.be.undefined;
+        expect(fetchStub.firstCall.args[0]).to.equal('http://openwa:2785/api/auth/validate');
+    });
+
+    it('does not mark a server that answers with an error as unreachable', async () => {
+        fetchStub.resolves(fakeResponse(500, { message: 'boom' }));
+        const result = await checkSession(ctx);
+        expect(result.connected).to.be.false;
+        expect(result.unreachable).to.be.undefined;
     });
 });
 
