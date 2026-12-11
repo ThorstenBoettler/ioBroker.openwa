@@ -209,23 +209,19 @@ Im Fehlerfall:
 ---
 
 ## Changelog
+<!--
+	Placeholder for the next version (at the beginning of the line):
+	### **WORK IN PROGRESS**
+-->
 
-### 0.0.1 (2026-05-22)
-* (Thorsten Böttler) Erstveröffentlichung
-* Senden von Text-, Bild-, Video-, Audio- und Dokumentnachrichten
-* Blockly-Integration mit vollständigem Baustein
-* Verschlüsselte Speicherung des API-Tokens
-* Verbindungsstatusanzeige über `info.connection`
-
-### 0.0.2 (2026-05-23)
-* README.md aktualisiert
-
-### 0.0.3 (2026-05-24)
-* Fehlende übersetzungen hinzugefügt
-
-### 0.0.4 (2026-12-10)
-* (ulises2k) Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben (#10)
-* (Thorsten Böttler) `@iobroker/testing` auf 6.x aktualisiert (Kompatibilität mit js-controller 8)
+### 0.2.0 (2026-12-11)
+* (Thorsten Böttler) Verbindungsprüfung prüft auch die WhatsApp-Sitzung: `info.connection` ist nur `true`, wenn die Sitzung `ready` ist, neuer Datenpunkt `info.sessionStatus`
+* (Thorsten Böttler) Als Session-ID kann auch der Sitzungsname eingetragen werden, er wird automatisch aufgelöst
+* (Thorsten Böttler) Telefonnummern mit `+`, `00`, Leerzeichen oder `-` werden akzeptiert, IDs mit `@` (z. B. `@lid`) werden nicht mehr verändert
+* (Thorsten Böttler) Empfängernummern stehen nicht mehr im Info-Log
+* (Thorsten Böttler) Übersetzungen des Adaptertitels korrigiert, Adapter-Icon auf 512×512 verkleinert
+* (Thorsten Böttler) Abhängigkeiten aktualisiert
+* (Thorsten Böttler) Dependabot-Konfiguration und Auto-Merge-Workflow repariert, Typprüfung läuft wieder fehlerfrei
 
 ### 0.1.0 (2026-12-11)
 * (Thorsten Böttler) Behoben: Im Blockly-Baustein gewählte Gruppenchats wurden als Privatchat gesendet
@@ -236,12 +232,22 @@ Im Fehlerfall:
 * (Thorsten Böttler) Timeout für Anfragen, Slash am Ende der Server-URL, Prüfung auf fehlende Session-ID, Nachrichtentext nur im Debug-Log
 * (Thorsten Böttler) Unit-Tests für die Sendelogik
 
-### **WORK IN PROGRESS**
-* (Thorsten Böttler) Verbindungsprüfung prüft auch die WhatsApp-Sitzung: `info.connection` ist nur `true`, wenn die Sitzung `ready` ist, neuer Datenpunkt `info.sessionStatus`
-* (Thorsten Böttler) Als Session-ID kann auch der Sitzungsname eingetragen werden, er wird automatisch aufgelöst
-* (Thorsten Böttler) Telefonnummern mit `+`, `00`, Leerzeichen oder `-` werden akzeptiert, IDs mit `@` (z. B. `@lid`) werden nicht mehr verändert
-* (Thorsten Böttler) Empfängernummern stehen nicht mehr im Info-Log
-* (Thorsten Böttler) Dependabot-Konfiguration und Auto-Merge-Workflow repariert, Typprüfung läuft wieder fehlerfrei
+### 0.0.4 (2026-12-10)
+* (ulises2k) Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben (#10)
+* (Thorsten Böttler) `@iobroker/testing` auf 6.x aktualisiert (Kompatibilität mit js-controller 8)
+
+### 0.0.3 (2026-05-24)
+* Fehlende Übersetzungen hinzugefügt
+
+### 0.0.2 (2026-05-23)
+* README.md aktualisiert
+
+### 0.0.1 (2026-05-22)
+* (Thorsten Böttler) Erstveröffentlichung
+* Senden von Text-, Bild-, Video-, Audio- und Dokumentnachrichten
+* Blockly-Integration mit vollständigem Baustein
+* Verschlüsselte Speicherung des API-Tokens
+* Verbindungsstatusanzeige über `info.connection`
 
 ---
 
