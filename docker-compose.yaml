@@ -23,7 +23,7 @@ services:
         environment:
             PORT: '2785'
             ENGINE_TYPE: '${config.dockerEngine:-whatsapp-web.js}'
-            # encryptedNative: the plugin (1.5.0+) decrypts it. Open-WA reads it only on its first start
+            # encryptedNative: plugin-docker 1.5.0+ decrypts it. Open-WA reads it only on its first start
             API_MASTER_KEY: '${config.apiToken}'
             # start the linked sessions again after a restart of the container
             AUTO_START_SESSIONS: 'true'
