@@ -31,8 +31,8 @@
     "@iobroker/dev-server": "^0.8.0",
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/testing": "^6.3.4",
+    "@iobroker/types": "^7.2.5",
     "@tsconfig/node22": "^22.0.7",
-    "@types/iobroker": "npm:@iobroker/types@^7.1.2",
     "@types/node": "^26.6.11",
     "typescript": "~5.9.3"
   },
