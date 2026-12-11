@@ -244,52 +244,8 @@ Im Fehlerfall:
 ---
 
 ## Changelog
-<!--
-	Placeholder for the next version (at the beginning of the line):
-	### **WORK IN PROGRESS**
--->
 
-### 0.3.0 (2026-12-11)
-* (Thorsten Böttler) WhatsApp-Nachrichten empfangen: neuer Reiter „Empfangen“ mit Chat mit dir selbst, Allowlist und Gruppen-Option; letzte Nachricht in `received.*`, Verbindung in `info.eventsConnected`; Sitzungsstatus wird live aktualisiert
-* (Thorsten Böttler) Admin 7.6.20 oder neuer wird benötigt, der Konfigurationsdialog passt sich an alle Bildschirmgrößen an
-* (Thorsten Böttler) npm-Installationsanleitung aus der README entfernt, bitte über die Admin-Oberfläche installieren
-* (Thorsten Böttler) Tests laufen auch mit Node.js 26, der Release-Job nutzt Node.js 24
-* (Thorsten Böttler) Dependabot mit 7 Tagen Wartezeit und dem Standard-Auto-Merge-Workflow von ioBroker, `@iobroker/types` und `@types/node` 22 als Dev-Abhängigkeiten
-
-### 0.2.0 (2026-12-11)
-* (Thorsten Böttler) Verbindungsprüfung prüft auch die WhatsApp-Sitzung: `info.connection` ist nur `true`, wenn die Sitzung `ready` ist, neuer Datenpunkt `info.sessionStatus`
-* (Thorsten Böttler) Als Session-ID kann auch der Sitzungsname eingetragen werden, er wird automatisch aufgelöst
-* (Thorsten Böttler) Telefonnummern mit `+`, `00`, Leerzeichen oder `-` werden akzeptiert, IDs mit `@` (z. B. `@lid`) werden nicht mehr verändert
-* (Thorsten Böttler) Empfängernummern stehen nicht mehr im Info-Log
-* (Thorsten Böttler) Übersetzungen des Adaptertitels korrigiert, Adapter-Icon auf 512×512 verkleinert
-* (Thorsten Böttler) Abhängigkeiten aktualisiert
-* (Thorsten Böttler) Dependabot-Konfiguration und Auto-Merge-Workflow repariert, Typprüfung läuft wieder fehlerfrei
-
-### 0.1.0 (2026-12-11)
-* (Thorsten Böttler) Behoben: Im Blockly-Baustein gewählte Gruppenchats wurden als Privatchat gesendet
-* (Thorsten Böttler) Breaking: Der `sendTo`-Callback erhält jetzt immer ein Objekt, `JSON.parse(result)` ist nicht mehr nötig
-* (Thorsten Böttler) Verbindung zu Open-WA wird alle 60 Sekunden geprüft
-* (Thorsten Böttler) API-Token als Passwortfeld und vor anderen Adaptern geschützt
-* (Thorsten Böttler) Optionaler `filename` für Mediennachrichten, Standard-Dateiname passend zum MIME-Type
-* (Thorsten Böttler) Timeout für Anfragen, Slash am Ende der Server-URL, Prüfung auf fehlende Session-ID, Nachrichtentext nur im Debug-Log
-* (Thorsten Böttler) Unit-Tests für die Sendelogik
-
-### 0.0.4 (2026-12-10)
-* (ulises2k) Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben (#10)
-* (Thorsten Böttler) `@iobroker/testing` auf 6.x aktualisiert (Kompatibilität mit js-controller 8)
-
-### 0.0.3 (2026-05-24)
-* Fehlende Übersetzungen hinzugefügt
-
-### 0.0.2 (2026-05-23)
-* README.md aktualisiert
-
-### 0.0.1 (2026-05-22)
-* (Thorsten Böttler) Erstveröffentlichung
-* Senden von Text-, Bild-, Video-, Audio- und Dokumentnachrichten
-* Blockly-Integration mit vollständigem Baustein
-* Verschlüsselte Speicherung des API-Tokens
-* Verbindungsstatusanzeige über `info.connection`
+Der Changelog wird beim Release automatisch gepflegt und steht deshalb nur in der englischen [README.md](README.md#changelog). Ältere Einträge stehen in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
 ---
 
