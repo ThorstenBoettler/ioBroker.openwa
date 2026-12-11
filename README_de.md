@@ -35,6 +35,7 @@ Dieser Adapter verbindet **ioBroker** mit einer laufenden [Open-WA](https://gith
 - [Konfiguration](#konfiguration)
   - [Open-WA in Docker](#open-wa-in-docker)
   - [WhatsApp verknüpfen (QR-Code)](#whatsapp-verknüpfen-qr-code)
+  - [Tab Test](#tab-test)
 - [Verwendung](#verwendung)
   - [Blockly](#blockly)
   - [JavaScript / Skript-Adapter](#javascript--skript-adapter)
@@ -99,6 +100,10 @@ Die Sitzung lässt sich direkt in den Instanzeinstellungen verknüpfen, mit Open
 4. Wurde der Sitzungsname automatisch eingetragen, die Einstellungen speichern.
 
 Der QR-Code wird alle paar Sekunden erneuert und verschwindet, sobald die Sitzung verknüpft ist (Status `ready`). Er steht auch im Datenpunkt `openwa.0.info.qrCode` (HTML), z. B. um ihn in einer VIS anzuzeigen.
+
+### Tab Test
+
+Der Tab **Test** in den Instanzeinstellungen sendet eine Nachricht mit den gespeicherten Einstellungen: privaten Chat oder Gruppenchat wählen, Empfänger und Nachrichtentyp eintragen (Text, oder Bild, Video, Audio, Dokument über eine öffentliche URL) und auf **Testnachricht senden** klicken. Der Tab zeigt außerdem, ob die Instanz sendebereit ist, und den Sitzungsstatus.
 
 ---
 
@@ -242,6 +247,7 @@ Im Fehlerfall:
 * (@GermanBluefox) Open-WA kann optional in Docker laufen (Image 0.36.0, verwaltet mit `@iobroker/plugin-docker`), das API-Token für den Container wird automatisch erzeugt
 * (@GermanBluefox) Die WhatsApp-Sitzung kann in den Instanzeinstellungen angelegt, gestartet und per QR-Code verknüpft werden; neuer Datenpunkt `info.qrCode`
 * (@GermanBluefox) Admin 7.7.2 oder neuer wird benötigt
+* (@GermanBluefox) Die Instanzeinstellungen sind in die Tabs Server, WhatsApp-Sitzung und Test aufgeteilt; der Tab Test sendet eine Testnachricht
 
 ### 0.2.0 (2026-12-11)
 * (Thorsten Böttler) Verbindungsprüfung prüft auch die WhatsApp-Sitzung: `info.connection` ist nur `true`, wenn die Sitzung `ready` ist, neuer Datenpunkt `info.sessionStatus`

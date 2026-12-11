@@ -1,184 +1,326 @@
 {
     "i18n": true,
-    "type": "panel",
+    "type": "tabs",
     "items": {
-        "_headerServer": {
-            "type": "header",
-            "text": "TEXT_HEADER_SERVER",
-            "size": 3,
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 12,
-            "lg": 12,
-            "xl": 12
-        },
-        "dockerEnabled": {
-            "type": "checkDocker",
-            "label": "TEXT_DOCKER_ENABLED",
-            "help": "TEXT_DOCKER_ENABLED_HELP",
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 12,
-            "lg": 12,
-            "xl": 12
-        },
-        "serverIp": {
-            "type": "text",
-            "label": "TEXT_SERVER_IP",
-            "hidden": "!!data.dockerEnabled",
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 6,
-            "xl": 6
-        },
-        "dockerEngine": {
-            "type": "select",
-            "label": "TEXT_ENGINE",
-            "help": "TEXT_ENGINE_HELP",
-            "default": "whatsapp-web.js",
-            "options": [
-                {
-                    "label": "TEXT_ENGINE_WWEBJS",
-                    "value": "whatsapp-web.js"
+        "_tabServer": {
+            "type": "panel",
+            "label": "TEXT_HEADER_SERVER",
+            "items": {
+                "dockerEnabled": {
+                    "type": "checkDocker",
+                    "label": "TEXT_DOCKER_ENABLED",
+                    "help": "TEXT_DOCKER_ENABLED_HELP",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
-                {
-                    "label": "TEXT_ENGINE_BAILEYS",
-                    "value": "baileys"
+                "serverIp": {
+                    "type": "text",
+                    "label": "TEXT_SERVER_IP",
+                    "hidden": "!!data.dockerEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "dockerEngine": {
+                    "type": "select",
+                    "label": "TEXT_ENGINE",
+                    "help": "TEXT_ENGINE_HELP",
+                    "default": "whatsapp-web.js",
+                    "options": [
+                        {
+                            "label": "TEXT_ENGINE_WWEBJS",
+                            "value": "whatsapp-web.js"
+                        },
+                        {
+                            "label": "TEXT_ENGINE_BAILEYS",
+                            "value": "baileys"
+                        }
+                    ],
+                    "hidden": "!data.dockerEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "dockerBind": {
+                    "type": "ip",
+                    "listenOnAllPorts": true,
+                    "label": "TEXT_DOCKER_BIND",
+                    "help": "TEXT_DOCKER_BIND_HELP",
+                    "default": "127.0.0.1",
+                    "hidden": "!data.dockerEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 8,
+                    "md": 4,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "dockerPort": {
+                    "type": "port",
+                    "label": "TEXT_DOCKER_PORT",
+                    "default": 2785,
+                    "min": 1,
+                    "max": 65535,
+                    "hidden": "!data.dockerEnabled",
+                    "xs": 12,
+                    "sm": 4,
+                    "md": 2,
+                    "lg": 2,
+                    "xl": 2
+                },
+                "dockerStopOnUnload": {
+                    "type": "checkbox",
+                    "label": "TEXT_DOCKER_STOP",
+                    "hidden": "!data.dockerEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "apiToken": {
+                    "type": "password",
+                    "repeat": false,
+                    "visible": true,
+                    "label": "TEXT_API_TOKEN",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "_dockerTokenInfo": {
+                    "type": "staticText",
+                    "text": "TEXT_DOCKER_TOKEN_INFO",
+                    "hidden": "!data.dockerEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 }
-            ],
-            "hidden": "!data.dockerEnabled",
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 6,
-            "xl": 6
+            }
         },
-        "dockerBind": {
-            "type": "ip",
-            "listenOnAllPorts": true,
-            "label": "TEXT_DOCKER_BIND",
-            "help": "TEXT_DOCKER_BIND_HELP",
-            "default": "127.0.0.1",
-            "hidden": "!data.dockerEnabled",
-            "newLine": true,
-            "xs": 12,
-            "sm": 8,
-            "md": 4,
-            "lg": 4,
-            "xl": 4
+        "_tabSession": {
+            "type": "panel",
+            "label": "TEXT_HEADER_SESSION",
+            "items": {
+                "sessionID": {
+                    "type": "text",
+                    "label": "TEXT_SESSION_ID",
+                    "help": "TEXT_SESSION_ID_HELP",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "_startSession": {
+                    "type": "sendTo",
+                    "command": "startSession",
+                    "jsonData": "{\"session\": \"${data.sessionID}\"}",
+                    "label": "TEXT_START_SESSION",
+                    "help": "TEXT_START_SESSION_HELP",
+                    "variant": "contained",
+                    "showProcess": true,
+                    "useNative": true,
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_sessionStatus": {
+                    "type": "state",
+                    "oid": "info.sessionStatus",
+                    "label": "TEXT_SESSION_STATUS",
+                    "narrow": true,
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "_qrCode": {
+                    "type": "state",
+                    "oid": "info.qrCode",
+                    "control": "html",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                }
+            }
         },
-        "dockerPort": {
-            "type": "port",
-            "label": "TEXT_DOCKER_PORT",
-            "default": 2785,
-            "min": 1,
-            "max": 65535,
-            "hidden": "!data.dockerEnabled",
-            "xs": 12,
-            "sm": 4,
-            "md": 2,
-            "lg": 2,
-            "xl": 2
-        },
-        "dockerStopOnUnload": {
-            "type": "checkbox",
-            "label": "TEXT_DOCKER_STOP",
-            "hidden": "!data.dockerEnabled",
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 6,
-            "xl": 6
-        },
-        "apiToken": {
-            "type": "password",
-            "repeat": false,
-            "visible": true,
-            "label": "TEXT_API_TOKEN",
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 6,
-            "xl": 6
-        },
-        "_dockerTokenInfo": {
-            "type": "staticText",
-            "text": "TEXT_DOCKER_TOKEN_INFO",
-            "hidden": "!data.dockerEnabled",
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 12,
-            "lg": 12,
-            "xl": 12
-        },
-        "_headerSession": {
-            "type": "header",
-            "text": "TEXT_HEADER_SESSION",
-            "size": 3,
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 12,
-            "lg": 12,
-            "xl": 12
-        },
-        "sessionID": {
-            "type": "text",
-            "label": "TEXT_SESSION_ID",
-            "help": "TEXT_SESSION_ID_HELP",
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 6,
-            "xl": 6
-        },
-        "_startSession": {
-            "type": "sendTo",
-            "command": "startSession",
-            "jsonData": "{\"session\": \"${data.sessionID}\"}",
-            "label": "TEXT_START_SESSION",
-            "help": "TEXT_START_SESSION_HELP",
-            "variant": "contained",
-            "showProcess": true,
-            "useNative": true,
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 12,
-            "lg": 12,
-            "xl": 12
-        },
-        "_sessionStatus": {
-            "type": "state",
-            "oid": "info.sessionStatus",
-            "label": "TEXT_SESSION_STATUS",
-            "narrow": true,
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 6,
-            "xl": 6
-        },
-        "_qrCode": {
-            "type": "state",
-            "oid": "info.qrCode",
-            "control": "html",
-            "newLine": true,
-            "xs": 12,
-            "sm": 12,
-            "md": 12,
-            "lg": 12,
-            "xl": 12
+        "_tabTest": {
+            "type": "panel",
+            "label": "TEXT_TAB_TEST",
+            "items": {
+                "_testInfo": {
+                    "type": "staticText",
+                    "text": "TEXT_TEST_INFO",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_testConnection": {
+                    "type": "state",
+                    "oid": "info.connection",
+                    "label": "TEXT_TEST_CONNECTION",
+                    "trueText": "TEXT_YES",
+                    "falseText": "TEXT_NO",
+                    "trueTextStyle": {
+                        "color": "green"
+                    },
+                    "falseTextStyle": {
+                        "color": "red"
+                    },
+                    "narrow": true,
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "_testSessionStatus": {
+                    "type": "state",
+                    "oid": "info.sessionStatus",
+                    "label": "TEXT_SESSION_STATUS",
+                    "narrow": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "_testChatType": {
+                    "type": "select",
+                    "label": "TEXT_TEST_CHAT_TYPE",
+                    "default": "private",
+                    "options": [
+                        {
+                            "label": "TEXT_CHAT_PRIVATE",
+                            "value": "private"
+                        },
+                        {
+                            "label": "TEXT_CHAT_GROUP",
+                            "value": "group"
+                        }
+                    ],
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 3,
+                    "lg": 3,
+                    "xl": 3
+                },
+                "_testTo": {
+                    "type": "text",
+                    "label": "TEXT_TEST_TO",
+                    "help": "TEXT_TEST_TO_HELP",
+                    "default": "",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_testMsgType": {
+                    "type": "select",
+                    "label": "TEXT_TEST_MSG_TYPE",
+                    "default": "text",
+                    "options": [
+                        {
+                            "label": "TEXT_MSG_TEXT",
+                            "value": "text"
+                        },
+                        {
+                            "label": "TEXT_MSG_IMAGE",
+                            "value": "image"
+                        },
+                        {
+                            "label": "TEXT_MSG_VIDEO",
+                            "value": "video"
+                        },
+                        {
+                            "label": "TEXT_MSG_AUDIO",
+                            "value": "audio"
+                        },
+                        {
+                            "label": "TEXT_MSG_DOCUMENT",
+                            "value": "document"
+                        }
+                    ],
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 3,
+                    "lg": 3,
+                    "xl": 3
+                },
+                "_testText": {
+                    "type": "text",
+                    "label": "TEXT_TEST_TEXT",
+                    "default": "Test from ioBroker",
+                    "hidden": "data._testMsgType === 'audio'",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 9,
+                    "lg": 9,
+                    "xl": 9
+                },
+                "_testUrl": {
+                    "type": "text",
+                    "label": "TEXT_TEST_URL",
+                    "help": "TEXT_TEST_URL_HELP",
+                    "default": "",
+                    "hidden": "!data._testMsgType || data._testMsgType === 'text'",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_testSend": {
+                    "type": "sendTo",
+                    "command": "testSend",
+                    "jsonData": "{\"to\": \"${data._testTo}\", \"type\": \"${data._testChatType}\", \"msgType\": \"${data._testMsgType}\", \"text\": \"${data._testText}\", \"url\": \"${data._testUrl}\"}",
+                    "label": "TEXT_TEST_SEND",
+                    "variant": "contained",
+                    "icon": "send",
+                    "showProcess": true,
+                    "disabled": "!data._testTo",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                }
+            }
         }
     }
 }

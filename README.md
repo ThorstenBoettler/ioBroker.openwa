@@ -34,6 +34,7 @@ This adapter connects **ioBroker** to a running [Open-WA](https://github.com/rmy
 - [Configuration](#configuration)
   - [Open-WA in Docker](#open-wa-in-docker)
   - [Linking WhatsApp (QR code)](#linking-whatsapp-qr-code)
+  - [Test tab](#test-tab)
 - [Usage](#usage)
   - [Blockly](#blockly)
   - [JavaScript / Script Adapter](#javascript--script-adapter)
@@ -98,6 +99,10 @@ The session can be linked directly in the instance settings, with an Open-WA in 
 4. If the session name was filled in automatically, save the settings.
 
 The QR code is refreshed every few seconds and disappears as soon as the session is linked (status `ready`). It is also in the data point `openwa.0.info.qrCode` (HTML), e.g. to show it in a VIS.
+
+### Test tab
+
+The tab **Test** of the instance settings sends a message with the saved settings: choose private or group chat, enter the recipient and the message type (text, or image, video, audio, document from a public URL) and click **Send test message**. The tab also shows whether the instance is ready to send and the session status.
 
 ---
 
@@ -241,6 +246,7 @@ On error:
 * (@GermanBluefox) Optionally runs Open-WA in Docker (image 0.36.0, managed with `@iobroker/plugin-docker`), the API token for the container is generated automatically
 * (@GermanBluefox) The WhatsApp session can be created, started and linked with a QR code in the instance settings; new data point `info.qrCode`
 * (@GermanBluefox) Admin 7.7.2 or newer is required
+* (@GermanBluefox) The instance settings are split into the tabs Server, WhatsApp session and Test; the Test tab sends a test message
 
 ### 0.2.0 (2026-12-11)
 * (Thorsten Böttler) Connection check also checks the WhatsApp session: `info.connection` is only `true` when the session is `ready`, new state `info.sessionStatus`

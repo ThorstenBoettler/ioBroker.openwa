@@ -5,7 +5,7 @@
  */
 
 const utils = require('@iobroker/adapter-core');
-const { sendMessage, normalizeServerUrl } = require('./lib/send');
+const { sendMessage, toButtonAnswer, normalizeServerUrl } = require('./lib/send');
 const { checkSession } = require('./lib/connection');
 const { ensureSessionStarted, fetchQrCode, findSession, qrCodeHtml } = require('./lib/session');
 const {
@@ -390,6 +390,10 @@ class Openwa extends utils.Adapter {
             void this.onStartSession(obj);
             return;
         }
+        if (obj.command === 'testSend') {
+            void this.onTestSend(obj);
+            return;
+        }
         if (obj.command !== 'send') {
             return;
         }
@@ -404,6 +408,36 @@ class Openwa extends utils.Adapter {
                     this.sendTo(obj.from, obj.command, result, obj.callback);
                 }
             });
+    }
+
+    /**
+     * Sends a test message from the "Test" tab of the instance settings, with the saved settings.
+     * Answers the sendTo button with `result` or `error`.
+     *
+     * @param {ioBroker.Message} obj - Message object with `{to, type, msgType, text, url}`
+     */
+    async onTestSend(obj) {
+        const message = typeof obj.message === 'object' ? obj.message : {};
+        // The settings send "undefined" for fields that were never filled in
+        /** @param {unknown} value - field of the settings */
+        const field = value => {
+            const text = value === undefined || value === null ? '' : String(value).trim();
+            return text === 'undefined' || text === 'null' ? '' : text;
+        };
+        const msgType = field(message.msgType) || 'text';
+        const result = await sendMessage(
+            { ...this.connectionContext(), log: this.log },
+            {
+                to: field(message.to),
+                type: field(message.type) || 'private',
+                msgType,
+                text: field(message.text),
+                url: msgType === 'text' ? '' : field(message.url),
+            },
+        ).catch(error => ({ success: false, error: error.message }));
+        if (obj.callback) {
+            this.sendTo(obj.from, obj.command, toButtonAnswer(result), obj.callback);
+        }
     }
 
     /**

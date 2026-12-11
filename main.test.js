@@ -6,7 +6,7 @@
 
 const { expect } = require('chai');
 const sinon = require('sinon');
-const { sendMessage, defaultFilename, normalizeServerUrl, normalizeChatId } = require('./lib/send');
+const { sendMessage, toButtonAnswer, defaultFilename, normalizeServerUrl, normalizeChatId } = require('./lib/send');
 const { checkSession } = require('./lib/connection');
 const { ensureSessionStarted, fetchQrCode, qrCodeHtml } = require('./lib/session');
 const { dockerServerUrl, generateApiKey, isVersionAtLeast, installedPluginVersion } = require('./lib/docker');
@@ -423,5 +423,28 @@ describe('session', () => {
         expect(qrCodeHtml(QR)).to.match(/^<img src="data:image\/png;base64,iVBORw0KGgo="/);
         expect(qrCodeHtml('data:image/png;base64,"><script>')).to.equal('');
         expect(qrCodeHtml(undefined)).to.equal('');
+    });
+});
+
+describe('toButtonAnswer', () => {
+    it('reports success', () => {
+        expect(toButtonAnswer({ success: true, id: 'x' })).to.deep.equal({ result: 'TEXT_TEST_SENT' });
+    });
+
+    it('passes on error texts', () => {
+        expect(toButtonAnswer({ success: false, error: 'Empty message' })).to.deep.equal({ error: 'Empty message' });
+    });
+
+    it('turns an error answer of Open-WA into a text', () => {
+        expect(toButtonAnswer({ success: false, status: 401, error: { message: 'Unauthorized' } })).to.deep.equal({
+            error: 'Unauthorized (status 401)',
+        });
+        expect(toButtonAnswer({ success: false, status: 400, error: { message: ['a', 'b'] } })).to.deep.equal({
+            error: 'a, b (status 400)',
+        });
+        expect(toButtonAnswer({ success: false, status: 500, error: {} })).to.deep.equal({ error: '{} (status 500)' });
+        expect(toButtonAnswer({ success: false, status: 502 })).to.deep.equal({
+            error: 'Open-WA responded with status 502',
+        });
     });
 });
