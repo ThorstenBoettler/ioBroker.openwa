@@ -1,221 +1,221 @@
 {
-	"common": {
-		"name": "openwa",
-		"version": "0.3.0",
-		"news": {
-			"0.3.0": {
-				"en": "Receive WhatsApp messages (chat with yourself, allowlist, groups) into received.* states; session status updated live; admin 7.6.20 required, responsive configuration",
-				"de": "WhatsApp-Nachrichten empfangen (Chat mit dir selbst, Allowlist, Gruppen) in Datenpunkte received.*; Sitzungsstatus wird live aktualisiert; Admin 7.6.20 erforderlich, responsive Konfiguration",
-				"ru": "Получение сообщений WhatsApp (чат с самим собой, список разрешённых, группы) в состояния received.*; статус сессии обновляется в реальном времени; требуется admin 7.6.20, адаптивная конфигурация",
-				"pt": "Receção de mensagens do WhatsApp (conversa consigo mesmo, lista de permitidos, grupos) nos estados received.*; estado da sessão atualizado em tempo real; requer admin 7.6.20, configuração responsiva",
-				"nl": "WhatsApp-berichten ontvangen (chat met jezelf, toegestane afzenders, groepen) in states received.*; sessiestatus wordt live bijgewerkt; admin 7.6.20 vereist, responsieve configuratie",
-				"fr": "Réception des messages WhatsApp (discussion avec vous-même, liste d'autorisation, groupes) dans les états received.* ; état de la session mis à jour en direct ; admin 7.6.20 requis, configuration adaptative",
-				"it": "Ricezione di messaggi WhatsApp (chat con te stesso, lista consentiti, gruppi) negli stati received.*; stato della sessione aggiornato in tempo reale; richiesto admin 7.6.20, configurazione responsive",
-				"es": "Recepción de mensajes de WhatsApp (chat contigo mismo, lista de permitidos, grupos) en los estados received.*; estado de la sesión actualizado en vivo; requiere admin 7.6.20, configuración adaptable",
-				"pl": "Odbieranie wiadomości WhatsApp (czat z samym sobą, lista dozwolonych, grupy) do stanów received.*; status sesji aktualizowany na żywo; wymagany admin 7.6.20, responsywna konfiguracja",
-				"uk": "Отримання повідомлень WhatsApp (чат із собою, список дозволених, групи) у стани received.*; статус сесії оновлюється в реальному часі; потрібен admin 7.6.20, адаптивна конфігурація",
-				"zh-cn": "接收 WhatsApp 消息（与自己的聊天、允许列表、群组）到 received.* 状态；会话状态实时更新；需要 admin 7.6.20，响应式配置"
-			},
-			"0.2.0": {
-				"en": "Connection check now includes the WhatsApp session (new state info.sessionStatus); session name accepted as session ID; phone numbers with +, 00, spaces or - accepted; recipient numbers no longer in the info log; fixed title translations; smaller icon",
-				"de": "Verbindungsprüfung berücksichtigt jetzt die WhatsApp-Sitzung (neuer Datenpunkt info.sessionStatus); Sitzungsname als Session-ID möglich; Telefonnummern mit +, 00, Leerzeichen oder - werden akzeptiert; Empfängernummern nicht mehr im Info-Log; Titelübersetzungen korrigiert; kleineres Icon",
-				"ru": "Проверка соединения теперь учитывает сессию WhatsApp (новое состояние info.sessionStatus); имя сессии можно указать как ID сессии; принимаются номера телефонов с +, 00, пробелами или -; номера получателей больше не пишутся в журнал info; исправлены переводы названия; уменьшенная иконка",
-				"pt": "A verificação da ligação inclui agora a sessão do WhatsApp (novo estado info.sessionStatus); o nome da sessão pode ser usado como ID da sessão; números de telefone com +, 00, espaços ou - são aceites; números dos destinatários já não aparecem no registo info; traduções do título corrigidas; ícone mais pequeno",
-				"nl": "Verbindingscontrole controleert nu ook de WhatsApp-sessie (nieuwe status info.sessionStatus); sessienaam kan als sessie-ID worden gebruikt; telefoonnummers met +, 00, spaties of - worden geaccepteerd; nummers van ontvangers niet meer in het info-log; titelvertalingen gecorrigeerd; kleiner pictogram",
-				"fr": "La vérification de la connexion inclut désormais la session WhatsApp (nouvel état info.sessionStatus) ; le nom de session peut servir d'ID de session ; numéros de téléphone avec +, 00, espaces ou - acceptés ; numéros des destinataires retirés du journal info ; traductions du titre corrigées ; icône plus petite",
-				"it": "Il controllo della connessione ora include la sessione WhatsApp (nuovo stato info.sessionStatus); il nome della sessione può essere usato come ID sessione; accettati numeri di telefono con +, 00, spazi o -; i numeri dei destinatari non compaiono più nel log info; corrette le traduzioni del titolo; icona più piccola",
-				"es": "La comprobación de la conexión ahora incluye la sesión de WhatsApp (nuevo estado info.sessionStatus); el nombre de la sesión puede usarse como ID de sesión; se aceptan números de teléfono con +, 00, espacios o -; los números de los destinatarios ya no aparecen en el registro info; traducciones del título corregidas; icono más pequeño",
-				"pl": "Sprawdzanie połączenia uwzględnia teraz sesję WhatsApp (nowy stan info.sessionStatus); nazwa sesji może służyć jako ID sesji; akceptowane są numery telefonów z +, 00, spacjami lub -; numery odbiorców nie trafiają już do logu info; poprawiono tłumaczenia tytułu; mniejsza ikona",
-				"uk": "Перевірка з'єднання тепер враховує сесію WhatsApp (новий стан info.sessionStatus); назву сесії можна вказати як ID сесії; приймаються номери телефонів із +, 00, пробілами або -; номери одержувачів більше не записуються в журнал info; виправлено переклади назви; менша іконка",
-				"zh-cn": "连接检查现在包括 WhatsApp 会话（新状态 info.sessionStatus）；会话名称可用作会话 ID；接受带 +、00、空格或 - 的电话号码；收件人号码不再写入 info 日志；修正了标题翻译；更小的图标"
-			},
-			"0.1.0": {
-				"en": "Breaking: sendTo callback always receives an object. Fixed group chats from Blockly; connection check every 60 s; API token as password field; optional file name for media",
-				"de": "Breaking: sendTo-Callback erhält immer ein Objekt. Gruppenchats aus Blockly behoben; Verbindungsprüfung alle 60 s; API-Token als Passwortfeld; optionaler Dateiname für Medien",
-				"ru": "Критическое изменение: callback sendTo всегда получает объект. Исправлены групповые чаты из Blockly; проверка соединения каждые 60 с; API-токен как поле пароля; необязательное имя файла для медиа",
-				"pt": "Alteração incompatível: o callback do sendTo recebe sempre um objeto. Corrigidos chats de grupo no Blockly; verificação da ligação a cada 60 s; token da API como campo de senha; nome de ficheiro opcional para multimédia",
-				"nl": "Breaking: sendTo-callback ontvangt altijd een object. Groepschats vanuit Blockly opgelost; verbindingscontrole elke 60 s; API-token als wachtwoordveld; optionele bestandsnaam voor media",
-				"fr": "Changement incompatible : le callback sendTo reçoit toujours un objet. Correction des discussions de groupe depuis Blockly ; vérification de la connexion toutes les 60 s ; jeton API en champ mot de passe ; nom de fichier optionnel pour les médias",
-				"it": "Modifica incompatibile: il callback di sendTo riceve sempre un oggetto. Corrette le chat di gruppo da Blockly; controllo della connessione ogni 60 s; token API come campo password; nome file opzionale per i media",
-				"es": "Cambio incompatible: el callback de sendTo recibe siempre un objeto. Corregidos los chats de grupo desde Blockly; comprobación de conexión cada 60 s; token de API como campo de contraseña; nombre de archivo opcional para multimedia",
-				"pl": "Zmiana niekompatybilna: callback sendTo zawsze otrzymuje obiekt. Naprawiono czaty grupowe z Blockly; sprawdzanie połączenia co 60 s; token API jako pole hasła; opcjonalna nazwa pliku dla multimediów",
-				"uk": "Несумісна зміна: callback sendTo завжди отримує об'єкт. Виправлено групові чати з Blockly; перевірка з'єднання кожні 60 с; API-токен як поле пароля; необов'язкова назва файлу для медіа",
-				"zh-cn": "不兼容变更：sendTo 回调始终接收对象。修复了 Blockly 中的群聊问题；每 60 秒检查一次连接；API 令牌改为密码字段；媒体可选文件名"
-			},
-			"0.0.4": {
-				"en": "Fixed video, audio and document messages being sent to the image endpoint; updated test dependencies",
-				"de": "Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben; Test-Abhängigkeiten aktualisiert",
-				"ru": "Исправлена отправка видео, аудио и документов на конечную точку изображений; обновлены тестовые зависимости",
-				"pt": "Corrigido o envio de mensagens de vídeo, áudio e documento para o endpoint de imagem; dependências de teste atualizadas",
-				"nl": "Video-, audio- en documentberichten werden naar het afbeeldingsendpoint gestuurd, opgelost; testafhankelijkheden bijgewerkt",
-				"fr": "Correction de l'envoi des messages vidéo, audio et document vers le point de terminaison image ; dépendances de test mises à jour",
-				"it": "Corretto l'invio di messaggi video, audio e documenti all'endpoint delle immagini; aggiornate le dipendenze di test",
-				"es": "Corregido el envío de mensajes de vídeo, audio y documento al endpoint de imagen; dependencias de prueba actualizadas",
-				"pl": "Naprawiono wysyłanie wiadomości wideo, audio i dokumentów do punktu końcowego obrazów; zaktualizowano zależności testowe",
-				"uk": "Виправлено надсилання відео, аудіо та документів на кінцеву точку зображень; оновлено тестові залежності",
-				"zh-cn": "修复了视频、音频和文档消息被发送到图片接口的问题；更新了测试依赖"
-			},
-			"0.0.3": {
-				"en": "Added multi-language support for Admin UI and Blockly blocks",
-				"de": "Mehrsprachige Unterstützung für Admin-UI und Blockly-Blöcke hinzugefügt",
-				"ru": "Добавлена многоязычная поддержка для Admin UI и блоков Blockly",
-				"pt": "Adicionado suporte multi-idioma para Admin UI e blocos Blockly",
-				"nl": "Meertalige ondersteuning toegevoegd voor Admin UI en Blockly-blokken",
-				"fr": "Ajout du support multilingue pour l'interface administrative et les blocs Blockly",
-				"it": "Aggiunto il supporto multilingua per l'interfaccia utente amministratore e i blocchi Blockly",
-				"es": "Añadido soporte multi-idioma para la interfaz de administración y los bloques Blockly",
-				"pl": "Dodano obsługę wielu języków dla panelu administratora i bloków Blockly",
-				"uk": "Додано багатомовну підтримку для інтерфейсу адміністратора та блоків Blockly",
-				"zh-cn": "增加了对管理界面和 Blockly 模块的多语言支持"
-			},
-			"0.0.2": {
-				"en": "Optimized README badges and package files configuration",
-				"de": "README-Badges und package.json-Dateistruktur optimiert",
-				"ru": "Оптимизированы значки README и конфигурация файлов пакета",
-				"pt": "Otimização dos badges do README e da configuração dos arquivos do pacote",
-				"nl": "README-badges en configuratie van de pakketbestanden geoptimaliseerd",
-				"fr": "Optimisation des badges du README et de la configuration des fichiers du paquet",
-				"it": "Ottimizzati i badge del README e la configurazione dei file del pacchetto",
-				"es": "Optimización de las insignias del README y de la configuración de los archivos del paquete",
-				"pl": "Zoptymalizowano odznaki w README i konfigurację plików pakietu",
-				"uk": "Оптимізовано значки README та конфігурацію файлів пакета",
-				"zh-cn": "优化了 README 徽章和包文件配置"
-			},
-			"0.0.1": {
-				"en": "initial release",
-				"de": "Erstveröffentlichung",
-				"ru": "Начальная версия",
-				"pt": "lançamento inicial",
-				"nl": "Eerste uitgave",
-				"fr": "Première version",
-				"it": "Versione iniziale",
-				"es": "Versión inicial",
-				"pl": "Pierwsze wydanie",
-				"uk": "Початкова версія",
-				"zh-cn": "首次出版"
-			}
-		},
-		"titleLang": {
-			"en": "Open-WA WhatsApp",
-			"de": "Open-WA WhatsApp",
-			"ru": "Open-WA WhatsApp",
-			"pt": "Open-WA WhatsApp",
-			"nl": "Open-WA WhatsApp",
-			"fr": "Open-WA WhatsApp",
-			"it": "Open-WA WhatsApp",
-			"es": "Open-WA WhatsApp",
-			"pl": "Open-WA WhatsApp",
-			"uk": "Open-WA WhatsApp",
-			"zh-cn": "Open-WA WhatsApp"
-		},
-		"desc": {
-			"en": "Connects ioBroker to an Open-WA instance",
-			"de": "Verbindet ioBroker mit einer Open-WA-Instanz",
-			"ru": "Подключает ioBroker к экземпляру Open-WA.",
-			"pt": "Conecta o ioBroker a uma instância Open-WA",
-			"nl": "Verbindt ioBroker met een Open-WA-instantie",
-			"fr": "Connecte ioBroker à une instance Open-WA",
-			"it": "Connette ioBroker a un'istanza Open-WA",
-			"es": "Conecta ioBroker a una instancia Open-WA",
-			"pl": "Łączy ioBroker z instancją Open-WA",
-			"uk": "Підключає ioBroker до примірника Open-WA",
-			"zh-cn": "将 ioBroker 连接到 Open-WA 实例"
-		},
-		"authors": [
-			"Thorsten Böttler <thorsten.boettler@freenet.de>"
-		],
-		"keywords": [
-			"whatsapp",
-			"openwa",
-			"messaging",
-			"notification"
-		],
-		"licenseInformation": {
-			"type": "free",
-			"license": "MIT"
-		},
-		"platform": "Javascript/Node.js",
-		"icon": "openwa.png",
-		"enabled": true,
-		"extIcon": "https://raw.githubusercontent.com/ThorstenBoettler/ioBroker.openwa/main/admin/openwa.png",
-		"readme": "https://github.com/ThorstenBoettler/ioBroker.openwa/blob/main/README.md",
-		"docs": {
-			"en": "README.md",
-			"de": "doc/de/README.md"
-		},
-		"loglevel": "info",
-		"tier": 3,
-		"mode": "daemon",
-		"type": "messaging",
-		"compact": true,
-		"connectionType": "local",
-		"dataSource": "push",
-		"adminUI": {
-			"config": "json"
-		},
-		"blockly": true,
-		"messagebox": true,
-		"dependencies": [
-			{
-				"js-controller": ">=6.0.11"
-			}
-		],
-		"globalDependencies": [
-			{
-				"admin": ">=7.6.20"
-			}
-		]
-	},
-	"native": {
-		"serverIp": "http://192.168.1.X:2785",
-		"apiToken": "",
-		"sessionID": "",
-		"receiveEnabled": false,
-		"receiveSelfChat": true,
-		"receiveAllowlist": "",
-		"receiveGroups": false
-	},
-	"encryptedNative": [
-		"apiToken"
-	],
-	"protectedNative": [
-		"apiToken"
-	],
-	"objects": [],
-	"instanceObjects": [
-		{
-			"_id": "info",
-			"type": "channel",
-			"common": {
-				"name": "Information"
-			},
-			"native": {}
-		},
-		{
-			"_id": "info.connection",
-			"type": "state",
-			"common": {
-				"role": "indicator.connected",
-				"name": "Device or service connected",
-				"type": "boolean",
-				"read": true,
-				"write": false,
-				"def": false
-			},
-			"native": {}
-		},
-		{
-			"_id": "info.sessionStatus",
-			"type": "state",
-			"common": {
-				"role": "info.status",
-				"name": "WhatsApp session status in Open-WA",
-				"type": "string",
-				"read": true,
-				"write": false,
-				"def": "unknown"
-			},
-			"native": {}
-		}
-	]
+  "common": {
+    "name": "openwa",
+    "version": "0.3.1",
+    "news": {
+      "0.3.1": {
+        "en": "German documentation moved to `doc/de/README.md` and declared in `common.docs`\nAuthor name is the same in all files\n`info.eventsConnected` is set to `false` when the adapter stops or receiving is disabled\nUnknown `sendTo` commands are answered with `{ success: false, error: 'Unknown command' }`\nPhone numbers are masked and message texts shortened in the debug log\nBlockly: the instance option \"all instances\" is now called \"default instance (0)\", which is what it does\nFixed a possible unhandled promise rejection when the event connection changes during shutdown",
+        "de": "Deutsche Dokumentation nach `doc/de/README.md` verschoben und in `common.docs` deklariert\nName des Autors in allen Akten\n`Info.EventsConnected` ist auf „False“ gesetzt, wenn der Adapter stoppt oder abgeschaltet ist\nUnbekannte SendTo-Befehle werden mit `{success: false, error: 'Unknown command'}` beantwortet\nTelefonnummern sind maskiert und Texte im Debug-Log gekürzt\nBlockly: Die Instanzoption „alle Instanzen“ heißt jetzt „Standardinstanz (0)“, was sie tut\nFehlgeschlagene Zusage behoben, wenn sich die Eventverbindung beim Shutdown änderte",
+        "ru": "Немецкая документация перенесена в `doc/de/README.md` и объявлена в `common.docs`\nИмя автора во всех файлах одинаковое\nПри остановке адаптера или отключении приема переменной info.EventsConnected` присваивается значение «false»\nНа неизвестные команды `sendTo` отвечают выражением `{success: false, ошибка: 'Неизвестная команда'}`\nТелефонные номера маскируются, а тексты сообщений сокращаются в журнале отладки\nBlockly: опция экземпляра «все экземпляры» теперь называется «экземпляр по умолчанию (0)», что и делает\nИсправлено возможное отклонение необработанного обещания при изменении связи с событием во время выключения",
+        "pt": "Documentação alemã movida para `doc/de/README.md` e declarada em `common.docs`\nO autor é o mesmo em todos os arquivos\n`info.eventsConnected` é `false` quando o adaptador para ou desativa o recebimento\nComandos `sendTo` desconhecidos são respondidos com `{success: false, error: 'Unknown command'}`\nNúmeros de telefone são mascarados e encurtados no log de depuração\nBlockly: a opção “todas as instâncias” agora é chamada de “instância padrão (0)”, que é o que ela faz\nCorrigida uma possível rejeição de promessa quando a conexão do evento muda durante o desligamento",
+        "nl": "Duitse documentatie is verplaatst naar `doc/de/Readme.md` en gedeclareerd in `common.docs`\nDe naam van de auteur is in alle bestanden hetzelfde\n`Info.EventsConnected` is ingesteld op `false` wanneer de adapter stopt of de ontvangst is uitgeschakeld\nOnbekende `SendTo` opdrachten worden beantwoord met `{success: false, error: 'Onbekende commando'}`\nTelefoonnummers worden gemaskeerd en berichtteksten worden ingekort in het logboek voor foutopsporing\nBlockly: de instantieoptie „all instances” heet nu „default instance (0)”, en dat is wat het doet\nEen mogelijke onverwerkte afwijzing van een belofte opgelost wanneer de verbinding veranderde tijdens het afsluiten",
+        "fr": "La documentation allemande a été déplacée vers « doc/DE/README.md » et déclarée dans « common.docs »\nL'auteur est le même dans tous les cas\n« Info.EventsConnected » prend la valeur « False » en cas d'arrêt ou de réception\nLes commandes « SendTo » inconnues reçoivent la réponse par « {succès : faux, erreur : « commande inconnue »}\nLes numéros de téléphone sont masqués et les SMS abrégés dans le journal de débogage\nBlockly : l'option « toutes les instances » s'appelle désormais « instance par défaut (0) », et c'est ce qu'elle fait\nCorrection d'un éventuel rejet de promesse non géré en cas de modification de la connexion à l'événement",
+        "it": "Documentazione tedesca spostata in «doc/DE/README.md» e in «common.docs»\nL'autore è lo stesso in tutti i file\n`Info.eventsConnected` è impostato su «false» se la scheda si ferma o non riceve\nSi risponde ai comandi `SendTo` sconosciuti con `{success: false, error: 'Unknown command'}`\nI numeri di telefono sono mascherati e i messaggi abbreviati\nBlockly: l'opzione «tutte le istanze» ora si chiama «istanza predefinita (0)», che è ciò che fa\nRisolto un possibile rifiuto di promesse non gestite quando la connessione cambia",
+        "es": "La documentación alemana pasó a `doc/DE/README.md` y se declaró en `common.docs`\nEl autor es el mismo en todos los archivos\n`Info.EventsConnected` se pone en «falso» cuando el adaptador se detiene o se desactiva la recepción\nLos comandos desconocidos de «enviar» se responden con `{éxito: falso, error: 'Comando desconocido'}`\nLos números de teléfono se ocultan y los mensajes se acortan en el registro de depuración\nBlockly: la opción de instancia «todas las instancias» ahora se llama «instancia predeterminada (0)», que es lo que hace\nSe ha corregido un posible rechazo no controlado de promesas cuando la conexión del evento cambia durante el cierre",
+        "pl": "Dokumentacja niemiecka przeniesiona do „doc/de/README.md” i zadeklarowana w „common.docs”\nNazwa autora jest taka sama we wszystkich plikach\n`Info.eventsConnected` jest ustawiona na `false ', gdy adapter zatrzymuje się lub odbieranie jest wyłączone\nNa nieznane polecenia `sendTo` odpowiadają `{success: false, error: 'Nieznane polecenie'}`\nNumery telefonów są maskowane, a teksty wiadomości skracane w dzienniku debugowania\nBlockly: opcja instancji „wszystkie wystąpienia” jest teraz nazywana „domyślną instancją (0)”, co robi\nNaprawiono ewentualne nieobsługiwane odrzucenie obietnicy, gdy połączenie zdarzenia zmieniało się podczas zamykania",
+        "uk": "Німецька документація переміщена в `doc/de/README.md` і оголошена в `common.docs`\nІм'я автора однакове у всіх файлах\n`Info.eventsConnected` встановлюється на `false`, коли адаптер зупиняється або отримання вимкнено\nНевідомі команди `sendTo` відповідають `{success: false, error: 'Невідома команда'}`\nНомери телефонів маскуються, а тексти повідомлень скорочуються в журналі налагодження\nBlockly: параметр екземпляра «всі екземпляри» тепер називається «екземпляр за замовчуванням (0)», що він робить\nВиправлено можливе необроблене відхилення обіцянок, коли з'єднання події змінюється під час відключення",
+        "zh-cn": "德语文档移至 `doc/de/readme.md` 并在 `common.docs`中声明\n所有文件中的作者姓名都相同\n当适配器停止或禁用接收功能时，`info.EventsConnected` 设置为 `false`\n未知的 `sendTo` 命令回复时使用 {成功:false，错误：'未知命令'}\n在调试日志中，电话号码被屏蔽，消息文本被缩短\nBlockly：实例选项 “所有实例” 现在被称为 “默认实例 (0)”，它就是这样做的\n修复了关机期间事件连接发生变化时可能出现的未处理承诺拒绝的问题"
+      },
+      "0.3.0": {
+        "en": "Receive WhatsApp messages (chat with yourself, allowlist, groups) into received.* states; session status updated live; admin 7.6.20 required, responsive configuration",
+        "de": "WhatsApp-Nachrichten empfangen (Chat mit dir selbst, Allowlist, Gruppen) in Datenpunkte received.*; Sitzungsstatus wird live aktualisiert; Admin 7.6.20 erforderlich, responsive Konfiguration",
+        "ru": "Получение сообщений WhatsApp (чат с самим собой, список разрешённых, группы) в состояния received.*; статус сессии обновляется в реальном времени; требуется admin 7.6.20, адаптивная конфигурация",
+        "pt": "Receção de mensagens do WhatsApp (conversa consigo mesmo, lista de permitidos, grupos) nos estados received.*; estado da sessão atualizado em tempo real; requer admin 7.6.20, configuração responsiva",
+        "nl": "WhatsApp-berichten ontvangen (chat met jezelf, toegestane afzenders, groepen) in states received.*; sessiestatus wordt live bijgewerkt; admin 7.6.20 vereist, responsieve configuratie",
+        "fr": "Réception des messages WhatsApp (discussion avec vous-même, liste d'autorisation, groupes) dans les états received.* ; état de la session mis à jour en direct ; admin 7.6.20 requis, configuration adaptative",
+        "it": "Ricezione di messaggi WhatsApp (chat con te stesso, lista consentiti, gruppi) negli stati received.*; stato della sessione aggiornato in tempo reale; richiesto admin 7.6.20, configurazione responsive",
+        "es": "Recepción de mensajes de WhatsApp (chat contigo mismo, lista de permitidos, grupos) en los estados received.*; estado de la sesión actualizado en vivo; requiere admin 7.6.20, configuración adaptable",
+        "pl": "Odbieranie wiadomości WhatsApp (czat z samym sobą, lista dozwolonych, grupy) do stanów received.*; status sesji aktualizowany na żywo; wymagany admin 7.6.20, responsywna konfiguracja",
+        "uk": "Отримання повідомлень WhatsApp (чат із собою, список дозволених, групи) у стани received.*; статус сесії оновлюється в реальному часі; потрібен admin 7.6.20, адаптивна конфігурація",
+        "zh-cn": "接收 WhatsApp 消息（与自己的聊天、允许列表、群组）到 received.* 状态；会话状态实时更新；需要 admin 7.6.20，响应式配置"
+      },
+      "0.2.0": {
+        "en": "Connection check now includes the WhatsApp session (new state info.sessionStatus); session name accepted as session ID; phone numbers with +, 00, spaces or - accepted; recipient numbers no longer in the info log; fixed title translations; smaller icon",
+        "de": "Verbindungsprüfung berücksichtigt jetzt die WhatsApp-Sitzung (neuer Datenpunkt info.sessionStatus); Sitzungsname als Session-ID möglich; Telefonnummern mit +, 00, Leerzeichen oder - werden akzeptiert; Empfängernummern nicht mehr im Info-Log; Titelübersetzungen korrigiert; kleineres Icon",
+        "ru": "Проверка соединения теперь учитывает сессию WhatsApp (новое состояние info.sessionStatus); имя сессии можно указать как ID сессии; принимаются номера телефонов с +, 00, пробелами или -; номера получателей больше не пишутся в журнал info; исправлены переводы названия; уменьшенная иконка",
+        "pt": "A verificação da ligação inclui agora a sessão do WhatsApp (novo estado info.sessionStatus); o nome da sessão pode ser usado como ID da sessão; números de telefone com +, 00, espaços ou - são aceites; números dos destinatários já não aparecem no registo info; traduções do título corrigidas; ícone mais pequeno",
+        "nl": "Verbindingscontrole controleert nu ook de WhatsApp-sessie (nieuwe status info.sessionStatus); sessienaam kan als sessie-ID worden gebruikt; telefoonnummers met +, 00, spaties of - worden geaccepteerd; nummers van ontvangers niet meer in het info-log; titelvertalingen gecorrigeerd; kleiner pictogram",
+        "fr": "La vérification de la connexion inclut désormais la session WhatsApp (nouvel état info.sessionStatus) ; le nom de session peut servir d'ID de session ; numéros de téléphone avec +, 00, espaces ou - acceptés ; numéros des destinataires retirés du journal info ; traductions du titre corrigées ; icône plus petite",
+        "it": "Il controllo della connessione ora include la sessione WhatsApp (nuovo stato info.sessionStatus); il nome della sessione può essere usato come ID sessione; accettati numeri di telefono con +, 00, spazi o -; i numeri dei destinatari non compaiono più nel log info; corrette le traduzioni del titolo; icona più piccola",
+        "es": "La comprobación de la conexión ahora incluye la sesión de WhatsApp (nuevo estado info.sessionStatus); el nombre de la sesión puede usarse como ID de sesión; se aceptan números de teléfono con +, 00, espacios o -; los números de los destinatarios ya no aparecen en el registro info; traducciones del título corregidas; icono más pequeño",
+        "pl": "Sprawdzanie połączenia uwzględnia teraz sesję WhatsApp (nowy stan info.sessionStatus); nazwa sesji może służyć jako ID sesji; akceptowane są numery telefonów z +, 00, spacjami lub -; numery odbiorców nie trafiają już do logu info; poprawiono tłumaczenia tytułu; mniejsza ikona",
+        "uk": "Перевірка з'єднання тепер враховує сесію WhatsApp (новий стан info.sessionStatus); назву сесії можна вказати як ID сесії; приймаються номери телефонів із +, 00, пробілами або -; номери одержувачів більше не записуються в журнал info; виправлено переклади назви; менша іконка",
+        "zh-cn": "连接检查现在包括 WhatsApp 会话（新状态 info.sessionStatus）；会话名称可用作会话 ID；接受带 +、00、空格或 - 的电话号码；收件人号码不再写入 info 日志；修正了标题翻译；更小的图标"
+      },
+      "0.1.0": {
+        "en": "Breaking: sendTo callback always receives an object. Fixed group chats from Blockly; connection check every 60 s; API token as password field; optional file name for media",
+        "de": "Breaking: sendTo-Callback erhält immer ein Objekt. Gruppenchats aus Blockly behoben; Verbindungsprüfung alle 60 s; API-Token als Passwortfeld; optionaler Dateiname für Medien",
+        "ru": "Критическое изменение: callback sendTo всегда получает объект. Исправлены групповые чаты из Blockly; проверка соединения каждые 60 с; API-токен как поле пароля; необязательное имя файла для медиа",
+        "pt": "Alteração incompatível: o callback do sendTo recebe sempre um objeto. Corrigidos chats de grupo no Blockly; verificação da ligação a cada 60 s; token da API como campo de senha; nome de ficheiro opcional para multimédia",
+        "nl": "Breaking: sendTo-callback ontvangt altijd een object. Groepschats vanuit Blockly opgelost; verbindingscontrole elke 60 s; API-token als wachtwoordveld; optionele bestandsnaam voor media",
+        "fr": "Changement incompatible : le callback sendTo reçoit toujours un objet. Correction des discussions de groupe depuis Blockly ; vérification de la connexion toutes les 60 s ; jeton API en champ mot de passe ; nom de fichier optionnel pour les médias",
+        "it": "Modifica incompatibile: il callback di sendTo riceve sempre un oggetto. Corrette le chat di gruppo da Blockly; controllo della connessione ogni 60 s; token API come campo password; nome file opzionale per i media",
+        "es": "Cambio incompatible: el callback de sendTo recibe siempre un objeto. Corregidos los chats de grupo desde Blockly; comprobación de conexión cada 60 s; token de API como campo de contraseña; nombre de archivo opcional para multimedia",
+        "pl": "Zmiana niekompatybilna: callback sendTo zawsze otrzymuje obiekt. Naprawiono czaty grupowe z Blockly; sprawdzanie połączenia co 60 s; token API jako pole hasła; opcjonalna nazwa pliku dla multimediów",
+        "uk": "Несумісна зміна: callback sendTo завжди отримує об'єкт. Виправлено групові чати з Blockly; перевірка з'єднання кожні 60 с; API-токен як поле пароля; необов'язкова назва файлу для медіа",
+        "zh-cn": "不兼容变更：sendTo 回调始终接收对象。修复了 Blockly 中的群聊问题；每 60 秒检查一次连接；API 令牌改为密码字段；媒体可选文件名"
+      },
+      "0.0.4": {
+        "en": "Fixed video, audio and document messages being sent to the image endpoint; updated test dependencies",
+        "de": "Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben; Test-Abhängigkeiten aktualisiert",
+        "ru": "Исправлена отправка видео, аудио и документов на конечную точку изображений; обновлены тестовые зависимости",
+        "pt": "Corrigido o envio de mensagens de vídeo, áudio e documento para o endpoint de imagem; dependências de teste atualizadas",
+        "nl": "Video-, audio- en documentberichten werden naar het afbeeldingsendpoint gestuurd, opgelost; testafhankelijkheden bijgewerkt",
+        "fr": "Correction de l'envoi des messages vidéo, audio et document vers le point de terminaison image ; dépendances de test mises à jour",
+        "it": "Corretto l'invio di messaggi video, audio e documenti all'endpoint delle immagini; aggiornate le dipendenze di test",
+        "es": "Corregido el envío de mensajes de vídeo, audio y documento al endpoint de imagen; dependencias de prueba actualizadas",
+        "pl": "Naprawiono wysyłanie wiadomości wideo, audio i dokumentów do punktu końcowego obrazów; zaktualizowano zależności testowe",
+        "uk": "Виправлено надсилання відео, аудіо та документів на кінцеву точку зображень; оновлено тестові залежності",
+        "zh-cn": "修复了视频、音频和文档消息被发送到图片接口的问题；更新了测试依赖"
+      },
+      "0.0.3": {
+        "en": "Added multi-language support for Admin UI and Blockly blocks",
+        "de": "Mehrsprachige Unterstützung für Admin-UI und Blockly-Blöcke hinzugefügt",
+        "ru": "Добавлена многоязычная поддержка для Admin UI и блоков Blockly",
+        "pt": "Adicionado suporte multi-idioma para Admin UI e blocos Blockly",
+        "nl": "Meertalige ondersteuning toegevoegd voor Admin UI en Blockly-blokken",
+        "fr": "Ajout du support multilingue pour l'interface administrative et les blocs Blockly",
+        "it": "Aggiunto il supporto multilingua per l'interfaccia utente amministratore e i blocchi Blockly",
+        "es": "Añadido soporte multi-idioma para la interfaz de administración y los bloques Blockly",
+        "pl": "Dodano obsługę wielu języków dla panelu administratora i bloków Blockly",
+        "uk": "Додано багатомовну підтримку для інтерфейсу адміністратора та блоків Blockly",
+        "zh-cn": "增加了对管理界面和 Blockly 模块的多语言支持"
+      },
+      "0.0.2": {
+        "en": "Optimized README badges and package files configuration",
+        "de": "README-Badges und package.json-Dateistruktur optimiert",
+        "ru": "Оптимизированы значки README и конфигурация файлов пакета",
+        "pt": "Otimização dos badges do README e da configuração dos arquivos do pacote",
+        "nl": "README-badges en configuratie van de pakketbestanden geoptimaliseerd",
+        "fr": "Optimisation des badges du README et de la configuration des fichiers du paquet",
+        "it": "Ottimizzati i badge del README e la configurazione dei file del pacchetto",
+        "es": "Optimización de las insignias del README y de la configuración de los archivos del paquete",
+        "pl": "Zoptymalizowano odznaki w README i konfigurację plików pakietu",
+        "uk": "Оптимізовано значки README та конфігурацію файлів пакета",
+        "zh-cn": "优化了 README 徽章和包文件配置"
+      }
+    },
+    "titleLang": {
+      "en": "Open-WA WhatsApp",
+      "de": "Open-WA WhatsApp",
+      "ru": "Open-WA WhatsApp",
+      "pt": "Open-WA WhatsApp",
+      "nl": "Open-WA WhatsApp",
+      "fr": "Open-WA WhatsApp",
+      "it": "Open-WA WhatsApp",
+      "es": "Open-WA WhatsApp",
+      "pl": "Open-WA WhatsApp",
+      "uk": "Open-WA WhatsApp",
+      "zh-cn": "Open-WA WhatsApp"
+    },
+    "desc": {
+      "en": "Connects ioBroker to an Open-WA instance",
+      "de": "Verbindet ioBroker mit einer Open-WA-Instanz",
+      "ru": "Подключает ioBroker к экземпляру Open-WA.",
+      "pt": "Conecta o ioBroker a uma instância Open-WA",
+      "nl": "Verbindt ioBroker met een Open-WA-instantie",
+      "fr": "Connecte ioBroker à une instance Open-WA",
+      "it": "Connette ioBroker a un'istanza Open-WA",
+      "es": "Conecta ioBroker a una instancia Open-WA",
+      "pl": "Łączy ioBroker z instancją Open-WA",
+      "uk": "Підключає ioBroker до примірника Open-WA",
+      "zh-cn": "将 ioBroker 连接到 Open-WA 实例"
+    },
+    "authors": [
+      "Thorsten Böttler <thorsten.boettler@freenet.de>"
+    ],
+    "keywords": [
+      "whatsapp",
+      "openwa",
+      "messaging",
+      "notification"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "openwa.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/ThorstenBoettler/ioBroker.openwa/main/admin/openwa.png",
+    "readme": "https://github.com/ThorstenBoettler/ioBroker.openwa/blob/main/README.md",
+    "docs": {
+      "en": "README.md",
+      "de": "doc/de/README.md"
+    },
+    "loglevel": "info",
+    "tier": 3,
+    "mode": "daemon",
+    "type": "messaging",
+    "compact": true,
+    "connectionType": "local",
+    "dataSource": "push",
+    "adminUI": {
+      "config": "json"
+    },
+    "blockly": true,
+    "messagebox": true,
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
+    ]
+  },
+  "native": {
+    "serverIp": "http://192.168.1.X:2785",
+    "apiToken": "",
+    "sessionID": "",
+    "receiveEnabled": false,
+    "receiveSelfChat": true,
+    "receiveAllowlist": "",
+    "receiveGroups": false
+  },
+  "encryptedNative": [
+    "apiToken"
+  ],
+  "protectedNative": [
+    "apiToken"
+  ],
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": "Information"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": "Device or service connected",
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.sessionStatus",
+      "type": "state",
+      "common": {
+        "role": "info.status",
+        "name": "WhatsApp session status in Open-WA",
+        "type": "string",
+        "read": true,
+        "write": false,
+        "def": "unknown"
+      },
+      "native": {}
+    }
+  ]
 }

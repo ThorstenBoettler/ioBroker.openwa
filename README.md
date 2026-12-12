@@ -249,8 +249,7 @@ On error:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.3.1 (2026-12-12)
 * (Thorsten Böttler) German documentation moved to `doc/de/README.md` and declared in `common.docs`
 * (Thorsten Böttler) Author name is the same in all files
 * (Thorsten Böttler) `info.eventsConnected` is set to `false` when the adapter stops or receiving is disabled

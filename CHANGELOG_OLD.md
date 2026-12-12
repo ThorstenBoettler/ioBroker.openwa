@@ -1,5 +1,4 @@
 # Older changes
-
 ## 0.0.3 (2026-05-24)
 * Adding missing translations
 
