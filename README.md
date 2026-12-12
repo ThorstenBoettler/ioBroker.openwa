@@ -280,7 +280,7 @@ On error:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.4.0 (2026-12-12)
 * (@GermanBluefox) Optionally runs Open-WA in Docker (image 0.36.0, managed with `@iobroker/plugin-docker`), the API token for the container is generated automatically
 * (@GermanBluefox) The WhatsApp session can be created, started and linked with a QR code in the new tab "WhatsApp session" of the instance settings; new data point `info.qrCode`
 * (@GermanBluefox) New tab "Test" in the instance settings to send a test message
@@ -320,10 +320,6 @@ On error:
 * (Thorsten Böttler) Optional `filename` for media messages, default file name matches the MIME type
 * (Thorsten Böttler) Request timeout, trailing slash in server URL, check for missing session ID, message text only in debug log
 * (Thorsten Böttler) Unit tests for the send logic
-
-### 0.0.4 (2026-12-10)
-* (ulises2k) Fixed video, audio and document messages being sent to the image endpoint (#10)
-* (Thorsten Böttler) Updated `@iobroker/testing` to 6.x for js-controller 8 compatibility
 
 Older changes can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

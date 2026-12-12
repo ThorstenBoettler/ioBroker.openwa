@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "openwa",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "news": {
+      "0.4.0": {
+        "en": "Optionally runs Open-WA in Docker (image 0.36.0, managed with `@iobroker/plugin-docker`), the API token for the container is generated automatically\nThe WhatsApp session can be created, started and linked with a QR code in the new tab \"WhatsApp session\" of the instance settings; new data point `info.qrCode`\nNew tab \"Test\" in the instance settings to send a test message\nA missing session is logged as a warning with a hint to the settings instead of an error\nAdmin 7.7.2 or newer is required",
+        "de": "Läuft optional Open-WA in Docker (Image 0.36.0, verwaltet mit `@iobroker /plugin-docker`), das API-Token für den Container wird automatisch generiert\nDie WhatsApp-Sitzung kann im neuen Tab „WhatsApp-Sitzung“ der Instanzeinstellungen erstellt, gestartet und verknüpft werden; neuer Datenpunkt `info.QRCode`\nNeuer Tab „Test“ in den Instanzeinstellungen für Testnachrichten\nFehlende Sitzung wird als Warnung mit Einstellhinweis statt Fehler geloggt\nAdmin 7.7.2 oder neuer ist nötig",
+        "ru": "Опционально запускает Open-WA в Docker (образ 0.36.0, управляется с помощью `@iobroker /plugin-docker`), токен API для контейнера генерируется автоматически\nСессию WhatsApp можно создать, запустить и связать с помощью QR-кода в новой вкладке «Сеанс WhatsApp» настроек экземпляра; новая точка данных `Info.QRCode`\nНовая вкладка «Тест» в настройках экземпляра для отправки тестового сообщения\nПропущенный сеанс регистрируется в виде предупреждения с подсказкой к настройкам вместо сообщения об ошибке\nТребуется Admin 7.7.2 или новее",
+        "pt": "Opcionalmente, o Open-WA no Docker (imagem 0.36.0, gerenciado com `@iobroker /plugin-docker`), o token da API é gerado automaticamente\nA sessão do WhatsApp pode ser criada, iniciada e vinculada com um código QR na nova aba “Sessão do WhatsApp” das configurações; novo ponto de dados `info.qrcode`\nNova aba “Teste” para enviar uma mensagem de teste\nA falta de sessão é registrada como um aviso com uma dica de ajuste e não um erro\nRequer o Admin 7.7.2 ou superior",
+        "nl": "Optioneel draait Open-WA in Docker (afbeelding 0.36.0, beheerd met `@iobroker /plugin-docker`), het API-token voor de container wordt automatisch gegenereerd\nDe WhatsApp-sessie kan worden aangemaakt, gestart en gekoppeld aan een QR-code in het nieuwe tabblad „WhatsApp-sessie” van de instantie-instellingen; nieuw datapunt `Info.QRcode`\nNieuw tabblad „Test” in de instantie-instellingen om een testbericht te verzenden\nEen ontbrekende sessie wordt geregistreerd als waarschuwing met een hint naar de instellingen in plaats van een fout\nAdmin 7.7.2 of hoger is vereist",
+        "fr": "Exécute Open-WA dans Docker (image 0.36.0, gérée par `@iobroker /plugin-docker`), le jeton API du conteneur est généré automatiquement\nLa session WhatsApp peut être créée, démarrée et liée par un code QR dans le nouvel onglet « Session WhatsApp » des paramètres de l'instance ; nouveau point de données « Info.QRCode »\nNouvel onglet « Test » dans les paramètres de l'instance\nUne session manquante est enregistrée en guise d'alerte et non d'erreur\nAdmin 7.7.2 ou plus est requis",
+        "it": "Opzionalmente esegue Open-WA in Docker (immagine 0.36.0, gestita con @iobroker /plugin-docker), il token API per il container è generato automaticamente\nLa sessione WhatsApp può essere creata, avviata e collegata con un codice QR nella nuova scheda «Sessione WhatsApp»; nuovo punto dati `info.QRCode`\nNuova scheda «Test» nelle impostazioni del test\nUna sessione mancante è un avviso con un accenno alle impostazioni e non un errore\nRichiede admin 7.7.2 o più",
+        "es": "Si lo desea, ejecuta Open-WA en Docker (imagen 0.36.0, gestionada con `@iobroker /plugin-docker`), el token de API del contenedor se genera automáticamente\nLa sesión de WhatsApp se puede crear, iniciar y vincular con un código QR en la pestaña «Sesión de WhatsApp» de la configuración de la instancia; nuevo punto de datos `Info.QRCode`\nNueva pestaña «Test» en la configuración para enviar un mensaje de prueba\nLa sesión faltante se registra como un aviso con una pista de los ajustes y no como un error\nSe necesita Admin 7.7.2 o más",
+        "pl": "Opcjonalnie uruchamia Open-WA w Docker (obraz 0.36.0, zarządzany za pomocą `@iobroker /plugin-docker`), token API dla kontenera jest generowany automatycznie\nSesję WhatsApp można utworzyć, uruchomić i połączyć z kodem QR w nowej karcie „Sesja WhatsApp” ustawień instancji; nowy punkt danych `Info.qrcode`\nNowa karta „Test” w ustawieniach instancji, aby wysłać wiadomość testową\nBrakująca sesja jest rejestrowana jako ostrzeżenie z wskazówką do ustawień zamiast błędu\nWymagany jest administrator 7.7.2 lub nowszy",
+        "uk": "За бажанням запускає Open-WA в Docker (образ 0.36.0, керований за допомогою `@iobroker /plugin-docker`), токен API для контейнера генерується автоматично\nСеанс WhatsApp можна створити, запустити та пов'язати за допомогою QR-коду на новій вкладці «Сеанс WhatsApp» налаштувань екземпляра; нова точка даних `Info.qrCode`\nНова вкладка «Тест» в налаштуваннях екземпляра для відправки тестового повідомлення\nВідсутній сеанс реєструється як попередження з підказкою на налаштування замість помилки\nПотрібен адміністратор 7.7.2 або новішої версії",
+        "zh-cn": "可以选择在 Docker 中运行 Open-WA（镜像 0.36.0，使用 `@iobroker /plugin-docker` 进行管理），容器的 API 令牌会自动生成\n可以在实例设置的新选项卡 “WhatsApp 会话” 中创建、启动和使用二维码链接 WhatsApp 会话；新数据点 `info.qrcode`\n在实例设置中新增 “测试” 选项卡以发送测试消息\n丢失的会话被记录为警告，其中包含设置提示而不是错误\n需要管理员 7.7.2 或更高版本"
+      },
       "0.3.1": {
         "en": "German documentation moved to `doc/de/README.md` and declared in `common.docs`\nAuthor name is the same in all files\n`info.eventsConnected` is set to `false` when the adapter stops or receiving is disabled\nUnknown `sendTo` commands are answered with `{ success: false, error: 'Unknown command' }`\nPhone numbers are masked and message texts shortened in the debug log\nBlockly: the instance option \"all instances\" is now called \"default instance (0)\", which is what it does\nFixed a possible unhandled promise rejection when the event connection changes during shutdown",
         "de": "Deutsche Dokumentation nach `doc/de/README.md` verschoben und in `common.docs` deklariert\nName des Autors in allen Akten\n`Info.EventsConnected` ist auf „False“ gesetzt, wenn der Adapter stoppt oder abgeschaltet ist\nUnbekannte SendTo-Befehle werden mit `{success: false, error: 'Unknown command'}` beantwortet\nTelefonnummern sind maskiert und Texte im Debug-Log gekürzt\nBlockly: Die Instanzoption „alle Instanzen“ heißt jetzt „Standardinstanz (0)“, was sie tut\nFehlgeschlagene Zusage behoben, wenn sich die Eventverbindung beim Shutdown änderte",
@@ -80,19 +93,6 @@
         "pl": "Dodano obsługę wielu języków dla panelu administratora i bloków Blockly",
         "uk": "Додано багатомовну підтримку для інтерфейсу адміністратора та блоків Blockly",
         "zh-cn": "增加了对管理界面和 Blockly 模块的多语言支持"
-      },
-      "0.0.2": {
-        "en": "Optimized README badges and package files configuration",
-        "de": "README-Badges und package.json-Dateistruktur optimiert",
-        "ru": "Оптимизированы значки README и конфигурация файлов пакета",
-        "pt": "Otimização dos badges do README e da configuração dos arquivos do pacote",
-        "nl": "README-badges en configuratie van de pakketbestanden geoptimaliseerd",
-        "fr": "Optimisation des badges du README et de la configuration des fichiers du paquet",
-        "it": "Ottimizzati i badge del README e la configurazione dei file del pacchetto",
-        "es": "Optimización de las insignias del README y de la configuración de los archivos del paquete",
-        "pl": "Zoptymalizowano odznaki w README i konfigurację plików pakietu",
-        "uk": "Оптимізовано значки README та конфігурацію файлів пакета",
-        "zh-cn": "优化了 README 徽章和包文件配置"
       }
     },
     "titleLang": {
