@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "description": "Connects ioBroker to an Open-WA instance",
   "author": {
-    "name": "Thorsten",
+    "name": "Thorsten Böttler",
     "email": "thorsten.boettler@freenet.de"
   },
   "contributors": [],

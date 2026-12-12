@@ -5,7 +5,7 @@
  */
 
 const utils = require('@iobroker/adapter-core');
-const { sendMessage, normalizeServerUrl } = require('./lib/send');
+const { sendMessage, normalizeServerUrl, maskPhone, shortenText } = require('./lib/send');
 const { checkSession, resolveContactPhone } = require('./lib/connection');
 const { EventClient, MessageFilter, toStateValues, withoutMediaData } = require('./lib/receive');
 
@@ -101,6 +101,8 @@ class Openwa extends utils.Adapter {
                     'Receiving is enabled, but neither the chat with yourself nor an allowed sender is configured: no message will be passed on',
                 );
             }
+        } else {
+            await this.resetEventsConnected();
         }
 
         this.log.info(`Connect to Open-WA Server: ${this.serverUrl}`);
@@ -156,6 +158,16 @@ class Openwa extends utils.Adapter {
             this.log.error(`Connection check failed: ${error.message}`);
         } finally {
             this.checkRunning = false;
+        }
+    }
+
+    /**
+     * Sets info.eventsConnected to false if the state exists (it is only created when receiving is enabled).
+     */
+    async resetEventsConnected() {
+        const obj = await this.getObjectAsync('info.eventsConnected');
+        if (obj) {
+            await this.setStateAsync('info.eventsConnected', false, true);
         }
     }
 
@@ -221,7 +233,9 @@ class Openwa extends utils.Adapter {
                 } else {
                     this.log.warn(`Event connection to Open-WA lost (${reason || 'unknown reason'}), reconnecting`);
                 }
-                void this.setStateAsync('info.eventsConnected', connected, true);
+                this.setStateAsync('info.eventsConnected', connected, true).catch(error =>
+                    this.log.error(`Cannot set info.eventsConnected: ${error.message}`),
+                );
             },
             onError: text => this.log.error(`Open-WA event connection: ${text}`),
         });
@@ -260,21 +274,23 @@ class Openwa extends utils.Adapter {
                     idToResolve,
                 );
                 this.messageFilter.setIdPhone(idToResolve, phone);
-                this.log.debug(`Privacy id ${idToResolve} belongs to ${phone || 'an unknown number'}`);
+                this.log.debug(
+                    `Privacy id ${maskPhone(idToResolve)} belongs to ${phone ? maskPhone(phone) : 'an unknown number'}`,
+                );
             } catch (error) {
-                this.log.warn(`Could not resolve privacy id ${idToResolve}: ${error.message}`);
+                this.log.warn(`Could not resolve privacy id ${maskPhone(idToResolve)}: ${error.message}`);
             }
         }
         const decision = this.messageFilter.check(event, data);
         if (!decision.accept) {
             this.log.debug(
-                `Ignored ${event} ${data.id || ''} (chat ${data.chatId || ''}, from ${data.from || ''}, to ${data.to || ''}): ${decision.reason}`,
+                `Ignored ${event} ${maskPhone(data.id)} (chat ${maskPhone(data.chatId)}, from ${maskPhone(data.from)}, to ${maskPhone(data.to)}): ${decision.reason}`,
             );
             return;
         }
         const values = toStateValues(data);
         this.log.info(`WhatsApp message received (${decision.reason}, type ${values.type})`);
-        this.log.debug(`Received from ${values.from}: '${values.text}'`);
+        this.log.debug(`Received from ${maskPhone(values.from)}: ${shortenText(values.text)}`);
         for (const id of Object.keys(RECEIVED_STATES)) {
             if (id === 'json' || id === 'text') {
                 continue;
@@ -299,6 +315,11 @@ class Openwa extends utils.Adapter {
             if (this.eventClient) {
                 this.eventClient.stop();
                 this.eventClient = null;
+                if (this.eventsConnected) {
+                    this.eventsConnected = false;
+                    // best effort, the database may already be gone during shutdown
+                    this.setState('info.eventsConnected', false, true);
+                }
             }
             callback();
         } catch (error) {
@@ -315,7 +336,14 @@ class Openwa extends utils.Adapter {
      * @param {ioBroker.Message} obj - Message object
      */
     onMessage(obj) {
-        if (typeof obj !== 'object' || !obj.message || obj.command !== 'send') {
+        if (typeof obj !== 'object' || !obj.message) {
+            return;
+        }
+        if (obj.command !== 'send') {
+            this.log.warn(`Unknown command '${obj.command}' received via sendTo`);
+            if (obj.callback) {
+                this.sendTo(obj.from, obj.command, { success: false, error: 'Unknown command' }, obj.callback);
+            }
             return;
         }
         const ctx = {
