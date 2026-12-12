@@ -280,6 +280,12 @@ On error:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Thorsten Böttler) Docker mode: the host port of the Open-WA container is registered as used resource (js-controller 8 or newer), so admin can show a port conflict
+* (Thorsten Böttler) Docker mode: an invalid port is reported in the log instead of starting the container
+* (Thorsten Böttler) Docker mode: a generated API token that cannot be saved no longer restarts the instance
+* (Thorsten Böttler) Fixed possible unhandled promise rejections while showing the QR code and during shutdown
+
 ### 0.4.0 (2026-12-12)
 * (@GermanBluefox) Optionally runs Open-WA in Docker (image 0.36.0, managed with `@iobroker/plugin-docker`), the API token for the container is generated automatically
 * (@GermanBluefox) The WhatsApp session can be created, started and linked with a QR code in the new tab "WhatsApp session" of the instance settings; new data point `info.qrCode`

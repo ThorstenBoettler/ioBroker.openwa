@@ -139,6 +139,7 @@
     "enabled": true,
     "extIcon": "https://raw.githubusercontent.com/ThorstenBoettler/ioBroker.openwa/main/admin/openwa.png",
     "readme": "https://github.com/ThorstenBoettler/ioBroker.openwa/blob/main/README.md",
+    "declareUsedResources": true,
     "docs": {
       "en": "README.md",
       "de": "doc/de/README.md"
