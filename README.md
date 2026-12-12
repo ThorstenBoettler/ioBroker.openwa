@@ -280,7 +280,7 @@ On error:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.4.1 (2026-12-12)
 * (Thorsten Böttler) Docker mode: the host port of the Open-WA container is registered as used resource (js-controller 8 or newer), so admin can show a port conflict
 * (Thorsten Böttler) Docker mode: an invalid port is reported in the log instead of starting the container
 * (Thorsten Böttler) Docker mode: a generated API token that cannot be saved no longer restarts the instance
@@ -317,15 +317,6 @@ On error:
 * (Thorsten Böttler) Fixed adapter title translations and shrunk the adapter icon to 512×512
 * (Thorsten Böttler) Updated dependencies
 * (Thorsten Böttler) Fixed Dependabot configuration and auto-merge workflow, type checking passes again
-
-### 0.1.0 (2026-12-11)
-* (Thorsten Böttler) Fixed: group chats selected in the Blockly block were sent as private chats
-* (Thorsten Böttler) Breaking: the `sendTo` callback now always receives an object, `JSON.parse(result)` is no longer needed
-* (Thorsten Böttler) Connection to Open-WA is re-checked every 60 seconds
-* (Thorsten Böttler) API token is shown as a password field and protected from other adapters
-* (Thorsten Böttler) Optional `filename` for media messages, default file name matches the MIME type
-* (Thorsten Böttler) Request timeout, trailing slash in server URL, check for missing session ID, message text only in debug log
-* (Thorsten Böttler) Unit tests for the send logic
 
 Older changes can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
