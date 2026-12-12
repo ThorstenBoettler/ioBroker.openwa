@@ -73,17 +73,17 @@ Blockly.Words['openwa_phone'] = {
 };
 
 Blockly.Words['openwa_anyInstance'] = {
-    'en': 'all instances',
-    'de': 'Alle Instanzen',
-    'es': 'todas las instancias',
-    'fr': 'toutes les instances',
-    'it': 'tutte le istanze',
-    'nl': 'alle instanties',
-    'pl': 'wszystkie instancje',
-    'pt': 'todas as instâncias',
-    'ru': 'все экземпляры',
-    'uk': 'всі екземпляри',
-    'zh-cn': '所有实例'
+    'en': 'default instance (0)',
+    'de': 'Standardinstanz (0)',
+    'es': 'instancia predeterminada (0)',
+    'fr': 'instance par défaut (0)',
+    'it': 'istanza predefinita (0)',
+    'nl': 'standaardinstantie (0)',
+    'pl': 'instancja domyślna (0)',
+    'pt': 'instância padrão (0)',
+    'ru': 'экземпляр по умолчанию (0)',
+    'uk': 'типовий екземпляр (0)',
+    'zh-cn': '默认实例 (0)'
 };
 
 Blockly.Words['openwa_tooltip'] = {

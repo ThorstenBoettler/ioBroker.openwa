@@ -122,7 +122,7 @@
 			"zh-cn": "将 ioBroker 连接到 Open-WA 实例"
 		},
 		"authors": [
-			"Thorsten <thorsten.boettler@freenet.de>"
+			"Thorsten Böttler <thorsten.boettler@freenet.de>"
 		],
 		"keywords": [
 			"whatsapp",
@@ -139,6 +139,10 @@
 		"enabled": true,
 		"extIcon": "https://raw.githubusercontent.com/ThorstenBoettler/ioBroker.openwa/main/admin/openwa.png",
 		"readme": "https://github.com/ThorstenBoettler/ioBroker.openwa/blob/main/README.md",
+		"docs": {
+			"en": "README.md",
+			"de": "doc/de/README.md"
+		},
 		"loglevel": "info",
 		"tier": 3,
 		"mode": "daemon",
