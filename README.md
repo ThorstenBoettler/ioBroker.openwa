@@ -23,6 +23,8 @@
 
 This adapter connects **ioBroker** to a running [Open-WA](https://github.com/rmyndharis/OpenWA) instance, enabling you to send WhatsApp messages directly from Blockly scripts, JavaScript scripts, and automations.
 
+German documentation: [doc/de/README.md](doc/de/README.md)
+
 > **Disclaimer:** This adapter is not an official product of WhatsApp or Meta. Use it at your own risk and in compliance with the [WhatsApp Terms of Service](https://www.whatsapp.com/legal/terms-of-service). "WhatsApp" is a registered trademark of Meta Platforms, Inc.
 
 ---
@@ -265,7 +267,7 @@ On error:
 | `openwa.0.received.fromName` | `string` | Sender name as WhatsApp reports it |
 | `openwa.0.received.chatId` | `string` | Chat of the message, use it as `to` for the reply |
 | `openwa.0.received.timestamp` | `number` | Time of the message (ms) |
-| `openwa.0.received.type` | `string` | Message type, e.g. `chat`, `image`, `audio` |
+| `openwa.0.received.type` | `string` | Message type, e.g. `text`, `image`, `audio` |
 | `openwa.0.received.isGroup` | `boolean` | Message from a group |
 | `openwa.0.received.fromMe` | `boolean` | Written by yourself in the chat with yourself |
 | `openwa.0.received.messageId` | `string` | WhatsApp message id |
@@ -284,6 +286,15 @@ On error:
 * (@GermanBluefox) New tab "Test" in the instance settings to send a test message
 * (@GermanBluefox) A missing session is logged as a warning with a hint to the settings instead of an error
 * (@GermanBluefox) Admin 7.7.2 or newer is required
+
+### 0.3.1 (2026-12-12)
+* (Thorsten Böttler) German documentation moved to `doc/de/README.md` and declared in `common.docs`
+* (Thorsten Böttler) Author name is the same in all files
+* (Thorsten Böttler) `info.eventsConnected` is set to `false` when the adapter stops or receiving is disabled
+* (Thorsten Böttler) Unknown `sendTo` commands are answered with `{ success: false, error: 'Unknown command' }`
+* (Thorsten Böttler) Phone numbers are masked and message texts shortened in the debug log
+* (Thorsten Böttler) Blockly: the instance option "all instances" is now called "default instance (0)", which is what it does
+* (Thorsten Böttler) Fixed a possible unhandled promise rejection when the event connection changes during shutdown
 
 ### 0.3.0 (2026-12-11)
 * (Thorsten Böttler) Receive WhatsApp messages: new tab "Receive" with chat with yourself, allowlist and group option; last message in `received.*`, connection in `info.eventsConnected`; session status is updated live

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="admin/openwa.png" alt="OpenWA Logo" width="200"/>
+  <img src="../../admin/openwa.png" alt="OpenWA Logo" width="200"/>
 </p>
 
 # ioBroker.openwa
@@ -266,7 +266,7 @@ Im Fehlerfall:
 | `openwa.0.received.fromName` | `string` | Name des Absenders, wie WhatsApp ihn meldet |
 | `openwa.0.received.chatId` | `string` | Chat der Nachricht, als `to` für die Antwort verwenden |
 | `openwa.0.received.timestamp` | `number` | Zeitpunkt der Nachricht (ms) |
-| `openwa.0.received.type` | `string` | Nachrichtentyp, z. B. `chat`, `image`, `audio` |
+| `openwa.0.received.type` | `string` | Nachrichtentyp, z. B. `text`, `image`, `audio` |
 | `openwa.0.received.isGroup` | `boolean` | Nachricht aus einer Gruppe |
 | `openwa.0.received.fromMe` | `boolean` | Von dir selbst im Chat mit dir selbst geschrieben |
 | `openwa.0.received.messageId` | `string` | WhatsApp-Nachrichten-ID |
@@ -276,7 +276,7 @@ Im Fehlerfall:
 
 ## Changelog
 
-Der Changelog wird beim Release automatisch gepflegt und steht deshalb nur in der englischen [README.md](README.md#changelog). Ältere Einträge stehen in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
+Der Changelog wird beim Release automatisch gepflegt und steht deshalb nur in der englischen [README.md](../../README.md#changelog). Ältere Einträge stehen in [CHANGELOG_OLD.md](../../CHANGELOG_OLD.md).
 
 ---
 

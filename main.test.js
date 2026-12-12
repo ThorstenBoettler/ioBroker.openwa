@@ -6,7 +6,15 @@
 
 const { expect } = require('chai');
 const sinon = require('sinon');
-const { sendMessage, toButtonAnswer, defaultFilename, normalizeServerUrl, normalizeChatId } = require('./lib/send');
+const {
+    sendMessage,
+    toButtonAnswer,
+    defaultFilename,
+    normalizeServerUrl,
+    normalizeChatId,
+    maskPhone,
+    shortenText,
+} = require('./lib/send');
 const { checkSession, resolveContactPhone } = require('./lib/connection');
 const { ensureSessionStarted, fetchQrCode, qrCodeHtml } = require('./lib/session');
 const { dockerServerUrl, generateApiKey, isVersionAtLeast, installedPluginVersion } = require('./lib/docker');
@@ -50,6 +58,22 @@ describe('helpers', () => {
         expect(defaultFilename('audio', 'audio/ogg; codecs=opus')).to.equal('audio.ogg');
         expect(defaultFilename('document', 'application/pdf')).to.equal('document.pdf');
         expect(defaultFilename('document', 'text/csv')).to.equal('document.pdf');
+    });
+});
+
+describe('log masking', () => {
+    it('masks phone numbers and keeps the last 3 digits', () => {
+        expect(maskPhone('4917612345678@c.us')).to.equal('**********678@c.us');
+        expect(maskPhone('chat 4917612345678@c.us from 4915112345')).to.equal(
+            'chat **********678@c.us from *******345',
+        );
+        expect(maskPhone('session 12345')).to.equal('session 12345');
+        expect(maskPhone(undefined)).to.equal('');
+    });
+
+    it('shortens long message texts', () => {
+        expect(shortenText('short')).to.equal("'short'");
+        expect(shortenText('This is a rather long message text')).to.equal("'This is a rather lon…' (34 chars)");
     });
 });
 
