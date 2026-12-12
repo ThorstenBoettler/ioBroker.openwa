@@ -8,6 +8,7 @@ const { expect } = require('chai');
 const sinon = require('sinon');
 const {
     sendMessage,
+    toButtonAnswer,
     defaultFilename,
     normalizeServerUrl,
     normalizeChatId,
@@ -15,6 +16,8 @@ const {
     shortenText,
 } = require('./lib/send');
 const { checkSession, resolveContactPhone } = require('./lib/connection');
+const { ensureSessionStarted, fetchQrCode, qrCodeHtml } = require('./lib/session');
+const { dockerServerUrl, generateApiKey, isVersionAtLeast, installedPluginVersion } = require('./lib/docker');
 
 /**
  * Creates the context sendMessage needs, with a stubbed logger.
@@ -163,6 +166,22 @@ describe('checkSession', () => {
         const result = await checkSession(ctx);
         expect(result.connected).to.be.false;
         expect(result.reason).to.equal('fetch failed (ECONNREFUSED)');
+        expect(result.unreachable).to.be.true;
+    });
+
+    it('reports a reachable server without configured session as such, not as unreachable', async () => {
+        fetchStub.resolves(fakeResponse(200, { valid: true }));
+        const result = await checkSession({ ...ctx, sessionId: '' });
+        expect(result).to.include({ connected: false, noSession: true });
+        expect(result.unreachable).to.be.undefined;
+        expect(fetchStub.firstCall.args[0]).to.equal('http://openwa:2785/api/auth/validate');
+    });
+
+    it('does not mark a server that answers with an error as unreachable', async () => {
+        fetchStub.resolves(fakeResponse(500, { message: 'boom' }));
+        const result = await checkSession(ctx);
+        expect(result.connected).to.be.false;
+        expect(result.unreachable).to.be.undefined;
     });
 });
 
@@ -274,6 +293,183 @@ describe('sendMessage', () => {
         fetchStub.rejects(new Error('fetch failed'));
         const result = await sendMessage(createCtx(), { to: '49151', text: 'Hi' });
         expect(result).to.deep.equal({ success: false, error: 'fetch failed' });
+    });
+});
+
+describe('docker helpers', () => {
+    it('reaches the container on the published address', () => {
+        expect(dockerServerUrl({ dockerBind: '127.0.0.1', dockerPort: 2785 })).to.equal('http://127.0.0.1:2785');
+        expect(dockerServerUrl({ dockerBind: '192.168.1.5', dockerPort: '3000' })).to.equal('http://192.168.1.5:3000');
+        expect(dockerServerUrl({ dockerBind: 'fd00::5', dockerPort: 2785 })).to.equal('http://[fd00::5]:2785');
+    });
+
+    it('uses the loopback address for all interfaces and defaults for missing values', () => {
+        expect(dockerServerUrl({ dockerBind: '0.0.0.0', dockerPort: 2785 })).to.equal('http://127.0.0.1:2785');
+        expect(dockerServerUrl({ dockerBind: '::', dockerPort: 2785 })).to.equal('http://127.0.0.1:2785');
+        expect(dockerServerUrl({})).to.equal('http://127.0.0.1:2785');
+    });
+
+    it('generates keys long enough for Open-WA', () => {
+        const key = generateApiKey();
+        expect(key).to.match(/^[0-9a-f]{64}$/);
+        expect(generateApiKey()).to.not.equal(key);
+    });
+
+    it('compares versions', () => {
+        expect(isVersionAtLeast('1.5.0', '1.5.0')).to.be.true;
+        expect(isVersionAtLeast('1.10.0', '1.5.0')).to.be.true;
+        expect(isVersionAtLeast('2.0.0-beta.1', '1.5.0')).to.be.true;
+        expect(isVersionAtLeast('1.4.9', '1.5.0')).to.be.false;
+        expect(isVersionAtLeast('', '1.5.0')).to.be.false;
+    });
+
+    it('finds the installed docker plugin', () => {
+        expect(installedPluginVersion()).to.match(/^\d+\.\d+\.\d+/);
+    });
+});
+
+describe('docker-compose.yaml', () => {
+    const { readFileSync } = require('node:fs');
+    const compose = readFileSync(`${__dirname}/docker-compose.yaml`, 'utf8');
+    const ioPackage = require('./io-package.json');
+
+    it('pins the image to a version and a digest', () => {
+        expect(compose).to.match(/image: ghcr\.io\/rmyndharis\/openwa:\d+\.\d+\.\d+@sha256:[0-9a-f]{64}/);
+    });
+
+    it('only uses settings that exist in the native configuration', () => {
+        const used = [...compose.matchAll(/\$\{config\.([a-zA-Z0-9]+)/g)].map(m => m[1]);
+        expect(used).to.include.members(['dockerEnabled', 'apiToken', 'dockerBind', 'dockerPort', 'dockerEngine']);
+        for (const attr of used) {
+            expect(ioPackage.native, attr).to.have.property(attr);
+        }
+    });
+
+    it('is declared for the docker plugin and shipped with the package', () => {
+        expect(ioPackage.common.plugins.docker.iobDockerComposeFiles).to.deep.equal(['docker-compose.yaml']);
+        expect(require('./package.json').files).to.include('docker-compose.yaml');
+        expect(ioPackage.encryptedNative).to.include('apiToken');
+    });
+});
+
+describe('session', () => {
+    let fetchStub;
+    const ctx = { serverUrl: 'http://openwa:2785', apiToken: 'secret' };
+    const QR = 'data:image/png;base64,iVBORw0KGgo=';
+
+    beforeEach(() => {
+        fetchStub = sinon.stub(global, 'fetch');
+    });
+
+    afterEach(() => {
+        sinon.restore();
+    });
+
+    it('creates and starts a session that does not exist', async () => {
+        fetchStub.onCall(0).resolves(fakeResponse(404, { message: 'not found' }));
+        fetchStub.onCall(1).resolves(fakeResponse(200, []));
+        fetchStub.onCall(2).resolves(fakeResponse(201, { id: 'abc-1', name: 'iobroker', status: 'created' }));
+        fetchStub.onCall(3).resolves(fakeResponse(200, { id: 'abc-1', status: 'initializing' }));
+
+        const result = await ensureSessionStarted(ctx, '');
+
+        expect(result).to.include({ created: true, started: true, name: 'iobroker' });
+        expect(fetchStub.getCall(2).args[0]).to.equal('http://openwa:2785/api/sessions');
+        expect(fetchStub.getCall(2).args[1]).to.include({ method: 'POST', body: '{"name":"iobroker"}' });
+        expect(fetchStub.getCall(3).args[0]).to.equal('http://openwa:2785/api/sessions/abc-1/start');
+    });
+
+    it('starts an existing stopped session found by name', async () => {
+        fetchStub.onCall(0).resolves(fakeResponse(400, { message: 'invalid id' }));
+        fetchStub.onCall(1).resolves(fakeResponse(200, [{ id: 'abc-2', name: 'my-bot', status: 'disconnected' }]));
+        fetchStub.onCall(2).resolves(fakeResponse(200, {}));
+
+        const result = await ensureSessionStarted(ctx, 'my-bot');
+
+        expect(result).to.include({ created: false, started: true });
+        expect(fetchStub.getCall(2).args[0]).to.equal('http://openwa:2785/api/sessions/abc-2/start');
+    });
+
+    it('does not start a session that is already linked', async () => {
+        fetchStub.resolves(fakeResponse(200, { id: 'abc-3', name: 'my-bot', status: 'ready' }));
+
+        const result = await ensureSessionStarted(ctx, 'abc-3');
+
+        expect(result).to.include({ created: false, started: false });
+        expect(fetchStub.calledOnce).to.be.true;
+    });
+
+    it('accepts a session that is already starting', async () => {
+        fetchStub.onCall(0).resolves(fakeResponse(200, { id: 'abc-4', name: 'x', status: 'failed' }));
+        fetchStub.onCall(1).resolves(fakeResponse(400, { message: 'Session already started' }));
+
+        const result = await ensureSessionStarted(ctx, 'abc-4');
+
+        expect(result).to.not.have.property('error');
+        expect(result.started).to.be.true;
+    });
+
+    it('rejects names Open-WA does not accept', async () => {
+        fetchStub.onCall(0).resolves(fakeResponse(404, {}));
+        fetchStub.onCall(1).resolves(fakeResponse(200, []));
+
+        const result = await ensureSessionStarted(ctx, 'my bot!');
+
+        expect(result.error).to.contain('no valid session name');
+        expect(fetchStub.calledTwice).to.be.true;
+    });
+
+    it('reports a rejected API key and failed requests', async () => {
+        fetchStub.resolves(fakeResponse(401, { message: 'Unauthorized' }));
+        expect((await ensureSessionStarted(ctx, 'abc')).error).to.contain('401');
+
+        fetchStub.rejects(Object.assign(new Error('fetch failed'), { cause: { code: 'ECONNREFUSED' } }));
+        expect((await ensureSessionStarted(ctx, 'abc')).error).to.equal('fetch failed (ECONNREFUSED)');
+    });
+
+    it('reads the QR code', async () => {
+        fetchStub.resolves(fakeResponse(200, { qrCode: QR, status: 'qr_ready' }));
+        expect(await fetchQrCode(ctx, 'abc-1')).to.deep.equal({ qrCode: QR, status: 'qr_ready' });
+        expect(fetchStub.firstCall.args[0]).to.equal('http://openwa:2785/api/sessions/abc-1/qr');
+    });
+
+    it('returns no QR code while there is none', async () => {
+        fetchStub.resolves(fakeResponse(400, { message: 'QR code not ready' }));
+        expect(await fetchQrCode(ctx, 'abc-1')).to.deep.equal({});
+    });
+
+    it('ignores QR codes that are no image data URL', async () => {
+        fetchStub.resolves(fakeResponse(200, { qrCode: 'javascript:alert(1)', status: 'qr_ready' }));
+        expect((await fetchQrCode(ctx, 'abc-1')).qrCode).to.be.undefined;
+    });
+
+    it('builds the HTML only for an image data URL', () => {
+        expect(qrCodeHtml(QR)).to.match(/^<img src="data:image\/png;base64,iVBORw0KGgo="/);
+        expect(qrCodeHtml('data:image/png;base64,"><script>')).to.equal('');
+        expect(qrCodeHtml(undefined)).to.equal('');
+    });
+});
+
+describe('toButtonAnswer', () => {
+    it('reports success', () => {
+        expect(toButtonAnswer({ success: true, id: 'x' })).to.deep.equal({ result: 'TEXT_TEST_SENT' });
+    });
+
+    it('passes on error texts', () => {
+        expect(toButtonAnswer({ success: false, error: 'Empty message' })).to.deep.equal({ error: 'Empty message' });
+    });
+
+    it('turns an error answer of Open-WA into a text', () => {
+        expect(toButtonAnswer({ success: false, status: 401, error: { message: 'Unauthorized' } })).to.deep.equal({
+            error: 'Unauthorized (status 401)',
+        });
+        expect(toButtonAnswer({ success: false, status: 400, error: { message: ['a', 'b'] } })).to.deep.equal({
+            error: 'a, b (status 400)',
+        });
+        expect(toButtonAnswer({ success: false, status: 500, error: {} })).to.deep.equal({ error: '{} (status 500)' });
+        expect(toButtonAnswer({ success: false, status: 502 })).to.deep.equal({
+            error: 'Open-WA responded with status 502',
+        });
     });
 });
 

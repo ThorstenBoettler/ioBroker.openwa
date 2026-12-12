@@ -1,0 +1,42 @@
+# Open-WA gateway, run by @iobroker/plugin-docker when "Run Open-WA in Docker" is enabled in the
+# instance settings. The container is named iob_openwa_<instance>_openwa, its data volume
+# iob_openwa_<instance>_openwa_data.
+#
+# The image is pinned to a version and its digest: a new Open-WA version comes with a new adapter
+# version. To update it, change the tag and the digest (of the multi-arch index, amd64 + arm64):
+#   docker buildx imagetools inspect ghcr.io/rmyndharis/openwa:<version>
+services:
+    openwa:
+        image: ghcr.io/rmyndharis/openwa:0.36.0@sha256:95e432943dfcbcfe3bf70cee5089ae49f7db6e98bd0fc01c4818331690eaef7d
+        container_name: openwa
+        labels:
+            # the default must be "false": nobody may get a container without asking for it
+            - 'iobEnabled=${config.dockerEnabled:-false}'
+            - 'iobStopOnUnload=${config.dockerStopOnUnload:-false}'
+            - 'iobMonitoringEnabled=true'
+            # the adapter generates the API key first, then lets the plugin start the container
+            - 'iobWaitForReady=true'
+            # the linked WhatsApp session is in this volume: without it a restored system has to be linked again
+            - 'iobBackup=openwa_data'
+        ports:
+            - '${config.dockerBind:-127.0.0.1}:${config.dockerPort:-2785}:2785'
+        environment:
+            PORT: '2785'
+            ENGINE_TYPE: '${config.dockerEngine:-whatsapp-web.js}'
+            # encryptedNative: plugin-docker 1.5.0+ decrypts it. Open-WA reads it only on its first start
+            API_MASTER_KEY: '${config.apiToken}'
+            # start the linked sessions again after a restart of the container
+            AUTO_START_SESSIONS: 'true'
+        volumes:
+            - openwa_data:/app/data
+        networks:
+            - true
+        stop_grace_period: 30s
+        restart: unless-stopped
+
+networks:
+    true:
+        driver: bridge
+
+volumes:
+    openwa_data:
