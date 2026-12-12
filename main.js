@@ -11,6 +11,8 @@ const { EventClient, MessageFilter, toStateValues, withoutMediaData } = require(
 const { ensureSessionStarted, fetchQrCode, findSession, qrCodeHtml } = require('./lib/session');
 const {
     dockerServerUrl,
+    dockerPort,
+    dockerBind,
     generateApiKey,
     isVersionAtLeast,
     installedPluginVersion,
@@ -187,18 +189,17 @@ class Openwa extends utils.Adapter {
             return false;
         }
 
+        // docker-compose.yaml publishes this port, an invalid value would keep the container from starting
+        const port = dockerPort(this.config);
+        if (port.error) {
+            this.log.error(`${port.error}. Please correct it in the instance settings`);
+            return false;
+        }
+
         // OpenWA takes the key only on its first start and refuses one shorter than 32 characters
         const apiToken = String(this.config.apiToken || '');
         if (apiToken.length < MIN_API_KEY_LENGTH) {
-            this.log.info(
-                apiToken
-                    ? `The API token has less than ${MIN_API_KEY_LENGTH} characters, which Open-WA does not accept. A new one is generated, the instance restarts`
-                    : 'Generating the API token for the Open-WA container, the instance restarts',
-            );
-            // Changing the native configuration restarts the instance, which then starts the container with this key
-            await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
-                native: { apiToken: this.encrypt(generateApiKey()) },
-            });
+            await this.saveGeneratedApiKey(apiToken);
             return false;
         }
 
@@ -209,6 +210,7 @@ class Openwa extends utils.Adapter {
         }
 
         this.serverUrl = dockerServerUrl(this.config);
+        await this.registerDockerPort(port.port);
         this.log.info(
             `Starting the Open-WA container (engine ${this.config.dockerEngine || 'whatsapp-web.js'}). The first start downloads the image, this can take several minutes`,
         );
@@ -224,6 +226,57 @@ class Openwa extends utils.Adapter {
             })
             .catch(error => this.log.error(`Cannot start the Open-WA container: ${error.message}`));
         return true;
+    }
+
+    /**
+     * Generates an API key for the container and saves it in the instance configuration, which restarts the
+     * instance. Only a key that can be decrypted again is saved, and a failed save does not restart the
+     * instance, so a broken key cannot lead to endless restarts.
+     *
+     * @param {string} apiToken - the current (too short) token
+     */
+    async saveGeneratedApiKey(apiToken) {
+        this.log.info(
+            apiToken
+                ? `The API token has less than ${MIN_API_KEY_LENGTH} characters, which Open-WA does not accept. A new one is generated, the instance restarts`
+                : 'Generating the API token for the Open-WA container, the instance restarts',
+        );
+        try {
+            const key = generateApiKey();
+            const encrypted = this.encrypt(key);
+            if (this.decrypt(encrypted) !== key) {
+                throw new Error('the encrypted key cannot be decrypted again');
+            }
+            // Changing the native configuration restarts the instance, which then starts the container with this key
+            await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
+                native: { apiToken: encrypted },
+            });
+        } catch (error) {
+            this.log.error(
+                `Cannot save the generated API token (${error.message}). Please enter an API token with at least ${MIN_API_KEY_LENGTH} characters in the instance settings`,
+            );
+        }
+    }
+
+    /**
+     * Registers the host port of the container as used by this instance, so admin can warn about a second
+     * instance or adapter on the same port. Older js-controller versions do not know this, which is fine.
+     *
+     * @param {number} port - published port
+     */
+    async registerDockerPort(port) {
+        // registerUsedResource and its feature flag are not in the type definitions yet
+        const register = Reflect.get(this, 'registerUsedResource');
+        const feature = /** @type {ioBroker.SupportedFeature} */ (String('CONTROLLER_USED_RESOURCES'));
+        if (typeof register !== 'function' || !this.supportsFeature(feature)) {
+            this.log.debug('js-controller does not support the used resources registry, Docker port not registered');
+            return;
+        }
+        try {
+            await register.call(this, 'tcpPort', { port, bind: dockerBind(this.config) });
+        } catch (error) {
+            this.log.warn(`Cannot register the Docker port ${port} as used resource: ${error.message}`);
+        }
     }
 
     /**
@@ -351,7 +404,7 @@ class Openwa extends utils.Adapter {
         this.qrWatchUntil = Date.now() + QR_WATCH_DURATION;
         if (!this.qrWatching) {
             this.qrWatching = true;
-            void this.pollQrCode();
+            this.pollQrCode().catch(error => this.log.debug(`QR code polling failed: ${error.message}`));
         }
     }
 
@@ -427,7 +480,10 @@ class Openwa extends utils.Adapter {
             return;
         }
         if (WAITING_FOR_LINK.includes(status) && Date.now() < this.qrWatchUntil) {
-            this.qrTimer = this.setTimeout(() => this.pollQrCode(), QR_POLL_INTERVAL);
+            this.qrTimer = this.setTimeout(
+                () => this.pollQrCode().catch(error => this.log.debug(`QR code polling failed: ${error.message}`)),
+                QR_POLL_INTERVAL,
+            );
             return;
         }
         if (WAITING_FOR_LINK.includes(status)) {
@@ -436,7 +492,11 @@ class Openwa extends utils.Adapter {
             );
         }
         this.qrWatching = false;
-        await this.setQrCode('');
+        try {
+            await this.setQrCode('');
+        } catch (error) {
+            this.log.debug(`Cannot clear the QR code: ${error.message}`);
+        }
     }
 
     /**
@@ -567,7 +627,7 @@ class Openwa extends utils.Adapter {
                 if (this.eventsConnected) {
                     this.eventsConnected = false;
                     // best effort, the database may already be gone during shutdown
-                    this.setState('info.eventsConnected', false, true);
+                    this.setState('info.eventsConnected', false, true, () => {});
                 }
             }
             callback();

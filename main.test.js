@@ -17,7 +17,14 @@ const {
 } = require('./lib/send');
 const { checkSession, resolveContactPhone } = require('./lib/connection');
 const { ensureSessionStarted, fetchQrCode, qrCodeHtml } = require('./lib/session');
-const { dockerServerUrl, generateApiKey, isVersionAtLeast, installedPluginVersion } = require('./lib/docker');
+const {
+    dockerServerUrl,
+    dockerPort,
+    dockerBind,
+    generateApiKey,
+    isVersionAtLeast,
+    installedPluginVersion,
+} = require('./lib/docker');
 
 /**
  * Creates the context sendMessage needs, with a stubbed logger.
@@ -307,6 +314,20 @@ describe('docker helpers', () => {
         expect(dockerServerUrl({ dockerBind: '0.0.0.0', dockerPort: 2785 })).to.equal('http://127.0.0.1:2785');
         expect(dockerServerUrl({ dockerBind: '::', dockerPort: 2785 })).to.equal('http://127.0.0.1:2785');
         expect(dockerServerUrl({})).to.equal('http://127.0.0.1:2785');
+    });
+
+    it('checks the Docker port and address', () => {
+        expect(dockerPort({ dockerPort: 3000 })).to.deep.equal({ port: 3000, error: '' });
+        expect(dockerPort({ dockerPort: ' 3000 ' })).to.deep.equal({ port: 3000, error: '' });
+        expect(dockerPort({})).to.deep.equal({ port: 2785, error: '' });
+        expect(dockerPort({ dockerPort: '' })).to.deep.equal({ port: 2785, error: '' });
+        for (const invalid of [0, 65536, -1, 80.5, 'abc']) {
+            const result = dockerPort({ dockerPort: invalid });
+            expect(result.port, String(invalid)).to.equal(2785);
+            expect(result.error, String(invalid)).to.contain('1 to 65535');
+        }
+        expect(dockerBind({})).to.equal('127.0.0.1');
+        expect(dockerBind({ dockerBind: ' 0.0.0.0 ' })).to.equal('0.0.0.0');
     });
 
     it('generates keys long enough for Open-WA', () => {
