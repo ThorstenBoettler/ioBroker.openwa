@@ -280,7 +280,7 @@ On error:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.4.2 (2026-12-15)
 * (Thorsten Böttler) A session name entered in the settings is resolved again when the session was recreated in Open-WA
 * (Thorsten Böttler) info.sessionStatus no longer stays on an old value after a status event
 * (Thorsten Böttler) Docker mode: the host port is registered as used resource only once the container runs
@@ -313,15 +313,6 @@ On error:
 * (Thorsten Böttler) Removed the npm installation instructions from the README, please install via the Admin UI
 * (Thorsten Böttler) Tests also run with Node.js 26, release job uses Node.js 24
 * (Thorsten Böttler) Dependabot with 7-day cooldown and the standard ioBroker auto-merge workflow, `@iobroker/types` and `@types/node` 22 as dev dependencies
-
-### 0.2.0 (2026-12-11)
-* (Thorsten Böttler) Connection check also checks the WhatsApp session: `info.connection` is only `true` when the session is `ready`, new state `info.sessionStatus`
-* (Thorsten Böttler) Session ID can also be the session name, it is resolved automatically
-* (Thorsten Böttler) Phone numbers with `+`, `00`, spaces or `-` are accepted, IDs with `@` (e.g. `@lid`) are no longer changed
-* (Thorsten Böttler) Recipient numbers are no longer written to the info log
-* (Thorsten Böttler) Fixed adapter title translations and shrunk the adapter icon to 512×512
-* (Thorsten Böttler) Updated dependencies
-* (Thorsten Böttler) Fixed Dependabot configuration and auto-merge workflow, type checking passes again
 
 Older changes can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

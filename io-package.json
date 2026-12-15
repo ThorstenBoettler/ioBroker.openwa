@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "openwa",
-    "version": "0.4.1",
+    "version": "0.4.2",
     "news": {
+      "0.4.2": {
+        "en": "A session name entered in the settings is resolved again when the session was recreated in Open-WA\ninfo.sessionStatus no longer stays on an old value after a status event\nDocker mode: the host port is registered as used resource only once the container runs",
+        "de": "Ein in den Einstellungen eingegebener Sitzungsname wird in Open-WA wieder aufgelöst\ninfo.sessionStatus bleibt nach einem Statusereignis nicht mehr alt\nDocker-Modus: Der Host-Port wird nur genutzt, wenn der Container läuft",
+        "ru": "Имя сеанса, введенное в настройках, снова разрешается при воссоздании сеанса в Open-WA\nInfo.sessionStatus больше не сохраняет старое значение после статусного события\nРежим Docker: порт хоста регистрируется как используемый ресурс только после запуска контейнера",
+        "pt": "O nome de sessão inserido nas configurações é resolvido novamente ao ser recriada no Open-WA\ninfo.sessionStatus não fica mais em um valor antigo após um evento\nModo Docker: a porta host só é registrada quando o contêiner é executado",
+        "nl": "Een sessienaam die in de instellingen is ingevoerd, wordt opnieuw opgelost toen de sessie opnieuw werd aangemaakt in Open-WA\nInfo.SessionStatus blijft niet langer op een oude waarde staan na een statusgebeurtenis\nDocker-modus: de hostpoort wordt pas als gebruikte bron geregistreerd als de container draait",
+        "fr": "Un nom de session saisi dans les paramètres est à nouveau résolu lorsqu'il a été recréé dans Open-WA\ninfo.SessionStatus ne conserve plus sa valeur après un événement de statut\nMode Docker : le port hôte n'est enregistré comme ressource utilisée qu'une fois le conteneur lancé",
+        "it": "Il nome di sessione inserito nelle impostazioni si risolve nuovamente in Open-WA\ninfo.sessionStatus non rimane più su un vecchio valore dopo un evento\nmodalità Docker: la porta host è registrata come risorsa usata solo in esecuzione",
+        "es": "El nombre de sesión introducido en los ajustes se resuelve de nuevo cuando se recrea la sesión en Open-WA\ninfo.SessionStatus ya no permanece en un valor antiguo tras un estado\nModo Docker: el puerto host se registra como recurso usado solo cuando se ejecuta el contenedor",
+        "pl": "Nazwa sesji wprowadzona w ustawieniach zostanie ponownie rozwiązana, gdy sesja została odtworzona w Open-WA\nInfo.sessionStatus nie pozostaje już na starej wartości po zdarzeniu statusu\nTryb Docker: port hosta jest rejestrowany jako używany zasób tylko po uruchomieniu kontenera",
+        "uk": "Ім'я сеансу, введене в налаштуваннях, вирішується знову, коли сеанс був відтворений у Open-WA\nInfo.sessionStatus більше не залишається на старому значенні після події статусу\nРежим Docker: порт хоста реєструється як використаний ресурс лише після запуску контейнера",
+        "zh-cn": "在 Open-WA 中重新创建会话时，在设置中输入的会话名称将再次解析\n状态事件发生后，info.sessionStatus 不再保留旧值\nDocker 模式：只有容器运行后，主机端口才会注册为已用资源"
+      },
       "0.4.1": {
         "en": "Docker mode: the host port of the Open-WA container is registered as used resource (js-controller 8 or newer), so admin can show a port conflict\nDocker mode: an invalid port is reported in the log instead of starting the container\nDocker mode: a generated API token that cannot be saved no longer restarts the instance\nFixed possible unhandled promise rejections while showing the QR code and during shutdown",
         "de": "Docker-Modus: Der Host-Port des Open-WA-Containers gilt als genutzte Ressource (JS-Controller 8 oder neuer), Admin kann Portkonflikte anzeigen\nDocker-Modus: Im Log wird ein ungültiger Port gemeldet, statt den Container\nDocker-Modus: Ein nicht speicherbares API-Token startet die Instanz nicht mehr\nMögliche unbehandelte Absagen beim Anzeigen des QR-Codes und beim Shutdown behoben",
@@ -80,19 +93,6 @@
         "pl": "Zmiana niekompatybilna: callback sendTo zawsze otrzymuje obiekt. Naprawiono czaty grupowe z Blockly; sprawdzanie połączenia co 60 s; token API jako pole hasła; opcjonalna nazwa pliku dla multimediów",
         "uk": "Несумісна зміна: callback sendTo завжди отримує об'єкт. Виправлено групові чати з Blockly; перевірка з'єднання кожні 60 с; API-токен як поле пароля; необов'язкова назва файлу для медіа",
         "zh-cn": "不兼容变更：sendTo 回调始终接收对象。修复了 Blockly 中的群聊问题；每 60 秒检查一次连接；API 令牌改为密码字段；媒体可选文件名"
-      },
-      "0.0.4": {
-        "en": "Fixed video, audio and document messages being sent to the image endpoint; updated test dependencies",
-        "de": "Video-, Audio- und Dokumentnachrichten wurden fälschlich an den Bild-Endpunkt gesendet, behoben; Test-Abhängigkeiten aktualisiert",
-        "ru": "Исправлена отправка видео, аудио и документов на конечную точку изображений; обновлены тестовые зависимости",
-        "pt": "Corrigido o envio de mensagens de vídeo, áudio e documento para o endpoint de imagem; dependências de teste atualizadas",
-        "nl": "Video-, audio- en documentberichten werden naar het afbeeldingsendpoint gestuurd, opgelost; testafhankelijkheden bijgewerkt",
-        "fr": "Correction de l'envoi des messages vidéo, audio et document vers le point de terminaison image ; dépendances de test mises à jour",
-        "it": "Corretto l'invio di messaggi video, audio e documenti all'endpoint delle immagini; aggiornate le dipendenze di test",
-        "es": "Corregido el envío de mensajes de vídeo, audio y documento al endpoint de imagen; dependencias de prueba actualizadas",
-        "pl": "Naprawiono wysyłanie wiadomości wideo, audio i dokumentów do punktu końcowego obrazów; zaktualizowano zależności testowe",
-        "uk": "Виправлено надсилання відео, аудіо та документів на кінцеву точку зображень; оновлено тестові залежності",
-        "zh-cn": "修复了视频、音频和文档消息被发送到图片接口的问题；更新了测试依赖"
       }
     },
     "titleLang": {

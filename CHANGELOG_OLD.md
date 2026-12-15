@@ -1,4 +1,13 @@
 # Older changes
+## 0.2.0 (2026-12-11)
+* (Thorsten Böttler) Connection check also checks the WhatsApp session: `info.connection` is only `true` when the session is `ready`, new state `info.sessionStatus`
+* (Thorsten Böttler) Session ID can also be the session name, it is resolved automatically
+* (Thorsten Böttler) Phone numbers with `+`, `00`, spaces or `-` are accepted, IDs with `@` (e.g. `@lid`) are no longer changed
+* (Thorsten Böttler) Recipient numbers are no longer written to the info log
+* (Thorsten Böttler) Fixed adapter title translations and shrunk the adapter icon to 512×512
+* (Thorsten Böttler) Updated dependencies
+* (Thorsten Böttler) Fixed Dependabot configuration and auto-merge workflow, type checking passes again
+
 ## 0.1.0 (2026-12-11)
 * (Thorsten Böttler) Fixed: group chats selected in the Blockly block were sent as private chats
 * (Thorsten Böttler) Breaking: the `sendTo` callback now always receives an object, `JSON.parse(result)` is no longer needed
