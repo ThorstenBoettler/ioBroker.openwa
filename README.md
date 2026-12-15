@@ -280,6 +280,11 @@ On error:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Thorsten Böttler) A session name entered in the settings is resolved again when the session was recreated in Open-WA
+* (Thorsten Böttler) info.sessionStatus no longer stays on an old value after a status event
+* (Thorsten Böttler) Docker mode: the host port is registered as used resource only once the container runs
+
 ### 0.4.1 (2026-12-12)
 * (Thorsten Böttler) Docker mode: the host port of the Open-WA container is registered as used resource (js-controller 8 or newer), so admin can show a port conflict
 * (Thorsten Böttler) Docker mode: an invalid port is reported in the log instead of starting the container

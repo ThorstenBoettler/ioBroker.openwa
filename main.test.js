@@ -145,6 +145,15 @@ describe('checkSession', () => {
         expect(fetchStub.secondCall.args[0]).to.equal('http://openwa:2785/api/sessions?name=my-bot');
     });
 
+    it('resolves the configured name again when the session was recreated with a new id', async () => {
+        fetchStub.onFirstCall().resolves(fakeResponse(404, { message: 'not found' }));
+        fetchStub.onSecondCall().resolves(fakeResponse(200, [{ id: 'new-456', name: 'my-bot', status: 'ready' }]));
+        const result = await checkSession({ ...ctx, sessionId: 'old-123', sessionName: 'my-bot' });
+        expect(result).to.include({ connected: true, sessionId: 'new-456' });
+        expect(fetchStub.firstCall.args[0]).to.equal('http://openwa:2785/api/sessions/old-123');
+        expect(fetchStub.secondCall.args[0]).to.equal('http://openwa:2785/api/sessions?name=my-bot');
+    });
+
     it('reports an unknown session', async () => {
         fetchStub.onFirstCall().resolves(fakeResponse(404, { message: 'not found' }));
         fetchStub.onSecondCall().resolves(fakeResponse(200, []));

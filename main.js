@@ -71,6 +71,10 @@ class Openwa extends utils.Adapter {
         });
         this.serverUrl = '';
         this.sessionId = '';
+        // session id or name as entered in the settings, to resolve the name again if the session is recreated
+        this.configuredSession = '';
+        // last value written to info.sessionStatus, by the check or by an event
+        this.sessionStatus = '';
         this.connectionCheckTimer = undefined;
         this.checkRunning = false;
         // result of the last connection check, to log only changes
@@ -129,9 +133,11 @@ class Openwa extends utils.Adapter {
         });
         await this.setStateAsync('info.connection', false, true);
         await this.setStateAsync('info.sessionStatus', 'unknown', true);
+        this.sessionStatus = 'unknown';
         await this.setStateAsync('info.qrCode', '', true);
 
-        this.sessionId = String(this.config.sessionID || '').trim();
+        this.configuredSession = String(this.config.sessionID || '').trim();
+        this.sessionId = this.configuredSession;
 
         if (this.config.dockerEnabled) {
             if (!(await this.prepareDocker())) {
@@ -210,7 +216,6 @@ class Openwa extends utils.Adapter {
         }
 
         this.serverUrl = dockerServerUrl(this.config);
-        await this.registerDockerPort(port.port);
         this.log.info(
             `Starting the Open-WA container (engine ${this.config.dockerEngine || 'whatsapp-web.js'}). The first start downloads the image, this can take several minutes`,
         );
@@ -222,6 +227,8 @@ class Openwa extends utils.Adapter {
                 }
                 this.log.info(`Open-WA container is running, dashboard: ${this.serverUrl}`);
                 this.dockerReadyAt = Date.now();
+                // only now: a container that did not start does not hold the port
+                void this.registerDockerPort(port.port);
                 void this.checkConnection();
             })
             .catch(error => this.log.error(`Cannot start the Open-WA container: ${error.message}`));
@@ -317,7 +324,7 @@ class Openwa extends utils.Adapter {
         this.checkRunning = true;
         try {
             this.log.debug(`Checking connection to ${this.serverUrl}, session '${this.sessionId}'`);
-            const result = await checkSession(this.connectionContext());
+            const result = await checkSession({ ...this.connectionContext(), sessionName: this.configuredSession });
 
             if (result.sessionId && result.sessionId !== this.sessionId) {
                 this.sessionId = result.sessionId;
@@ -358,21 +365,38 @@ class Openwa extends utils.Adapter {
                 } else {
                     this.log.error(`Connection to Open-WA failed: ${this.withDockerHint(result)}`);
                 }
-                await this.setStateAsync('info.sessionStatus', result.status, true);
+                await this.setSessionStatus(result.status);
                 await this.setStateAsync('info.connection', result.connected, true);
 
                 // The session started to wait for a QR code: show it in the instance settings
                 if (WAITING_FOR_LINK.includes(result.status) && !this.qrWatching && result.sessionId) {
                     this.watchQrCode(result.sessionId);
                 }
-            } else if (!result.connected) {
-                this.log.debug(`Connection to Open-WA still failing: ${result.reason}`);
+            } else {
+                // an event may have changed the status in between, the check has the last word
+                await this.setSessionStatus(result.status);
+                if (!result.connected) {
+                    this.log.debug(`Connection to Open-WA still failing: ${result.reason}`);
+                }
             }
         } catch (error) {
             this.log.error(`Connection check failed: ${error.message}`);
         } finally {
             this.checkRunning = false;
         }
+    }
+
+    /**
+     * Writes info.sessionStatus if it changed.
+     *
+     * @param {string} status - session status reported by Open-WA
+     */
+    async setSessionStatus(status) {
+        if (status === this.sessionStatus) {
+            return;
+        }
+        this.sessionStatus = status;
+        await this.setStateAsync('info.sessionStatus', status, true);
     }
 
     /**
@@ -559,7 +583,7 @@ class Openwa extends utils.Adapter {
         if (event === 'session.status') {
             const status = String(data.status || 'unknown');
             this.log.debug(`Session status changed to '${status}'`);
-            await this.setStateAsync('info.sessionStatus', status, true);
+            await this.setSessionStatus(status);
             return;
         }
         if (event !== 'message.received' && event !== 'message.sent') {
