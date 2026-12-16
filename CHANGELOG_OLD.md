@@ -1,4 +1,11 @@
 # Older changes
+## 0.3.0 (2026-12-11)
+* (Thorsten Böttler) Receive WhatsApp messages: new tab "Receive" with chat with yourself, allowlist and group option; last message in `received.*`, connection in `info.eventsConnected`; session status is updated live
+* (Thorsten Böttler) Admin 7.6.20 or newer is required, the configuration dialog adapts to all screen sizes
+* (Thorsten Böttler) Removed the npm installation instructions from the README, please install via the Admin UI
+* (Thorsten Böttler) Tests also run with Node.js 26, release job uses Node.js 24
+* (Thorsten Böttler) Dependabot with 7-day cooldown and the standard ioBroker auto-merge workflow, `@iobroker/types` and `@types/node` 22 as dev dependencies
+
 ## 0.2.0 (2026-12-11)
 * (Thorsten Böttler) Connection check also checks the WhatsApp session: `info.connection` is only `true` when the session is `ready`, new state `info.sessionStatus`
 * (Thorsten Böttler) Session ID can also be the session name, it is resolved automatically

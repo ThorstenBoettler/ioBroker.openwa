@@ -280,7 +280,7 @@ On error:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.4.3 (2026-12-16)
 * (Thorsten Böttler) Node.js 22.19.0 or newer is required (needed by `@iobroker/plugin-docker`)
 * (Thorsten Böttler) Fixed the field widths in the "Test" tab of the instance settings (repository checker E5509)
 
@@ -310,13 +310,6 @@ On error:
 * (Thorsten Böttler) Phone numbers are masked and message texts shortened in the debug log
 * (Thorsten Böttler) Blockly: the instance option "all instances" is now called "default instance (0)", which is what it does
 * (Thorsten Böttler) Fixed a possible unhandled promise rejection when the event connection changes during shutdown
-
-### 0.3.0 (2026-12-11)
-* (Thorsten Böttler) Receive WhatsApp messages: new tab "Receive" with chat with yourself, allowlist and group option; last message in `received.*`, connection in `info.eventsConnected`; session status is updated live
-* (Thorsten Böttler) Admin 7.6.20 or newer is required, the configuration dialog adapts to all screen sizes
-* (Thorsten Böttler) Removed the npm installation instructions from the README, please install via the Admin UI
-* (Thorsten Böttler) Tests also run with Node.js 26, release job uses Node.js 24
-* (Thorsten Böttler) Dependabot with 7-day cooldown and the standard ioBroker auto-merge workflow, `@iobroker/types` and `@types/node` 22 as dev dependencies
 
 Older changes can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

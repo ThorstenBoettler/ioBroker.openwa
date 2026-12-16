@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "openwa",
-    "version": "0.4.2",
+    "version": "0.4.3",
     "news": {
+      "0.4.3": {
+        "en": "Node.js 22.19.0 or newer is required (needed by `@iobroker/plugin-docker`)\nFixed the field widths in the \"Test\" tab of the instance settings (repository checker E5509)",
+        "de": "Node.js 22.19.0 oder neuer (benötigt von `@iobroker /plugin-docker`)\nFeldbreiten im Tab „Test“ der Instanzeinstellungen korrigiert (Repository-Checker E5509)",
+        "ru": "Требуется файл Node.js 22.19.0 или более поздней версии (требуется для `@iobroker /plugin-docker`)\nИсправлена ширина полей на вкладке «Тест» в настройках экземпляра (средство проверки репозитория E5509)",
+        "pt": "É necessário o Node.js 22.19.0 ou superior (`@iobroker /plugin-docker`)\nCorrigido o tamanho dos campos na aba “Teste” das configurações da instância (E5509)",
+        "nl": "Node.js 22.19.0 of nieuwer is vereist (vereist voor `@iobroker /plugin-docker`)\nDe veldbreedtes op het tabblad „Test” van de instantie-instellingen opgelost (repository checker E5509)",
+        "fr": "Node.js 22.19.0 ou plus récent est requis (pour `@iobroker /plugin-docker`)\nCorrection de la largeur des champs dans l'onglet « Test » des paramètres de l'instance (Repository Checker E5509)",
+        "it": "È richiesto Node.js 22.19.0 o più recente (per `@iobroker /plugin-docker`)\nCorretta la larghezza dei campi nella scheda «Test» delle istanze (Repository Checker E5509)",
+        "es": "Se necesita Node.js 22.19.0 o más (lo necesita `@iobroker /plugin-docker`)\nSe ha corregido el ancho de los campos en la pestaña «Test» de la configuración de la instancia (E5509)",
+        "pl": "Node.js 22.19.0 lub nowszy jest wymagany (potrzebny przez `@iobroker /plugin-docker`)\nNaprawiono szerokości pól w zakładce „Test” ustawień instancji (sprawdzacz repozytorium E5509)",
+        "uk": "Потрібна версія Node.js 22.19.0 або новіша версія (потрібна для `@iobroker /plugin-docker`)\nВиправлено ширину полів у вкладці «Тест» налаштувань екземпляра (перевірка сховища E5509)",
+        "zh-cn": "Node.js 需要 22.19.0 或更高版本（@iobroker /plugin-docker 需要）\n修复了实例设置 “测试” 选项卡中的字段宽度（存储库检查器 E5509）"
+      },
       "0.4.2": {
         "en": "A session name entered in the settings is resolved again when the session was recreated in Open-WA\ninfo.sessionStatus no longer stays on an old value after a status event\nDocker mode: the host port is registered as used resource only once the container runs",
         "de": "Ein in den Einstellungen eingegebener Sitzungsname wird in Open-WA wieder aufgelöst\ninfo.sessionStatus bleibt nach einem Statusereignis nicht mehr alt\nDocker-Modus: Der Host-Port wird nur genutzt, wenn der Container läuft",
@@ -80,19 +93,6 @@
         "pl": "Sprawdzanie połączenia uwzględnia teraz sesję WhatsApp (nowy stan info.sessionStatus); nazwa sesji może służyć jako ID sesji; akceptowane są numery telefonów z +, 00, spacjami lub -; numery odbiorców nie trafiają już do logu info; poprawiono tłumaczenia tytułu; mniejsza ikona",
         "uk": "Перевірка з'єднання тепер враховує сесію WhatsApp (новий стан info.sessionStatus); назву сесії можна вказати як ID сесії; приймаються номери телефонів із +, 00, пробілами або -; номери одержувачів більше не записуються в журнал info; виправлено переклади назви; менша іконка",
         "zh-cn": "连接检查现在包括 WhatsApp 会话（新状态 info.sessionStatus）；会话名称可用作会话 ID；接受带 +、00、空格或 - 的电话号码；收件人号码不再写入 info 日志；修正了标题翻译；更小的图标"
-      },
-      "0.1.0": {
-        "en": "Breaking: sendTo callback always receives an object. Fixed group chats from Blockly; connection check every 60 s; API token as password field; optional file name for media",
-        "de": "Breaking: sendTo-Callback erhält immer ein Objekt. Gruppenchats aus Blockly behoben; Verbindungsprüfung alle 60 s; API-Token als Passwortfeld; optionaler Dateiname für Medien",
-        "ru": "Критическое изменение: callback sendTo всегда получает объект. Исправлены групповые чаты из Blockly; проверка соединения каждые 60 с; API-токен как поле пароля; необязательное имя файла для медиа",
-        "pt": "Alteração incompatível: o callback do sendTo recebe sempre um objeto. Corrigidos chats de grupo no Blockly; verificação da ligação a cada 60 s; token da API como campo de senha; nome de ficheiro opcional para multimédia",
-        "nl": "Breaking: sendTo-callback ontvangt altijd een object. Groepschats vanuit Blockly opgelost; verbindingscontrole elke 60 s; API-token als wachtwoordveld; optionele bestandsnaam voor media",
-        "fr": "Changement incompatible : le callback sendTo reçoit toujours un objet. Correction des discussions de groupe depuis Blockly ; vérification de la connexion toutes les 60 s ; jeton API en champ mot de passe ; nom de fichier optionnel pour les médias",
-        "it": "Modifica incompatibile: il callback di sendTo riceve sempre un oggetto. Corrette le chat di gruppo da Blockly; controllo della connessione ogni 60 s; token API come campo password; nome file opzionale per i media",
-        "es": "Cambio incompatible: el callback de sendTo recibe siempre un objeto. Corregidos los chats de grupo desde Blockly; comprobación de conexión cada 60 s; token de API como campo de contraseña; nombre de archivo opcional para multimedia",
-        "pl": "Zmiana niekompatybilna: callback sendTo zawsze otrzymuje obiekt. Naprawiono czaty grupowe z Blockly; sprawdzanie połączenia co 60 s; token API jako pole hasła; opcjonalna nazwa pliku dla multimediów",
-        "uk": "Несумісна зміна: callback sendTo завжди отримує об'єкт. Виправлено групові чати з Blockly; перевірка з'єднання кожні 60 с; API-токен як поле пароля; необов'язкова назва файлу для медіа",
-        "zh-cn": "不兼容变更：sendTo 回调始终接收对象。修复了 Blockly 中的群聊问题；每 60 秒检查一次连接；API 令牌改为密码字段；媒体可选文件名"
       }
     },
     "titleLang": {
