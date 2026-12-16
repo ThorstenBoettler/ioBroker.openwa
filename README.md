@@ -280,6 +280,10 @@ On error:
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Thorsten Böttler) Node.js 22.19.0 or newer is required (needed by `@iobroker/plugin-docker`)
+* (Thorsten Böttler) Fixed the field widths in the "Test" tab of the instance settings (repository checker E5509)
+
 ### 0.4.2 (2026-12-15)
 * (Thorsten Böttler) A session name entered in the settings is resolved again when the session was recreated in Open-WA
 * (Thorsten Böttler) info.sessionStatus no longer stays on an old value after a status event
