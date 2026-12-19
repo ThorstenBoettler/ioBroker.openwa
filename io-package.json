@@ -158,6 +158,9 @@
     "messagebox": true,
     "stopTimeout": 35000,
     "plugins": {
+      "sentry": {
+        "dsn": "https://REPLACE_WITH_DSN@sentry.iobroker.net/0"
+      },
       "docker": {
         "iobDockerComposeFiles": [
           "docker-compose.yaml"

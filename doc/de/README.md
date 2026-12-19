@@ -18,6 +18,8 @@
 
 **Tests:** ![Test and Release](https://github.com/ThorstenBoettler/ioBroker.openwa/workflows/Test%20and%20Release/badge.svg)
 
+**Dieser Adapter verwendet Sentry, um Abstürze und Programmfehler automatisch an den Entwickler zu melden.** Details und wie man das abschaltet: [Sentry-Plugin-Dokumentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry). Siehe auch [Fehlerberichte und Datenschutz](#fehlerberichte-und-datenschutz).
+
 ---
 
 ## ioBroker Adapter für Open-WA (WhatsApp)
@@ -42,6 +44,7 @@ Dieser Adapter verbindet **ioBroker** mit einer laufenden [Open-WA](https://gith
 - [Nachrichten empfangen](#nachrichten-empfangen)
 - [Nachrichtentypen](#nachrichtentypen)
 - [Datenpunkte](#datenpunkte)
+- [Fehlerberichte und Datenschutz](#fehlerberichte-und-datenschutz)
 - [Changelog](#changelog)
 - [Lizenz](#lizenz)
 
@@ -271,6 +274,20 @@ Im Fehlerfall:
 | `openwa.0.received.fromMe` | `boolean` | Von dir selbst im Chat mit dir selbst geschrieben |
 | `openwa.0.received.messageId` | `string` | WhatsApp-Nachrichten-ID |
 | `openwa.0.received.json` | `string` | Komplette Nachricht als JSON (ohne Mediendaten) |
+
+---
+
+## Fehlerberichte und Datenschutz
+
+Der Adapter nutzt das ioBroker-Sentry-Plugin: Stürzt der Adapter ab oder tritt ein unerwarteter Programmfehler auf, wird ein Bericht mit Fehlermeldung und Stacktrace an den Entwickler geschickt. Gemeldet werden nur Fehler, nie der normale Betrieb.
+
+Weil es ein WhatsApp-Adapter ist, werden die Berichte gefiltert, bevor sie dein System verlassen:
+
+- Telefonnummern und Chat-IDs (jede Folge von 6 oder mehr Ziffern, z. B. `4915112345678@c.us`, Gruppen- und Privacy-IDs) werden maskiert, nur die letzten 3 Ziffern bleiben sichtbar.
+- Nachrichtentexte, Bildunterschriften und Mediendaten kommen nie in Fehlermeldungen. Log-Zeilen, die im Debug-Modus den Anfang eines Nachrichtentextes enthalten können, werden aus den Berichten entfernt.
+- Dieselbe Maskierung gilt für das ioBroker-Log, damit Logs im Forum gepostet werden können.
+
+Berichte enthalten eine anonyme Installations-ID, keine IP-Adresse, und werden spätestens nach 90 Tagen gelöscht. Abschalten für diese Instanz: `iobroker plugin disable sentry --instance openwa.0` ausführen oder `system.adapter.openwa.0.plugins.sentry.enabled` auf `false` setzen. Wer in den ioBroker-Systemeinstellungen die Diagnosedaten abschaltet, schaltet auch die Berichte ab.
 
 ---
 
