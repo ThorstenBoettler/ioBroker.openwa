@@ -8,6 +8,7 @@ const utils = require('@iobroker/adapter-core');
 const { sendMessage, toButtonAnswer, normalizeServerUrl, maskPhone, shortenText } = require('./lib/send');
 const { checkSession, resolveContactPhone } = require('./lib/connection');
 const { EventClient, MessageFilter, toStateValues, withoutMediaData } = require('./lib/receive');
+const { registerSentryFilter, safeErrorMessage } = require('./lib/sentry');
 const { ensureSessionStarted, fetchQrCode, findSession, qrCodeHtml } = require('./lib/session');
 const {
     dockerServerUrl,
@@ -106,6 +107,14 @@ class Openwa extends utils.Adapter {
      * Is called when databases are connected and adapter received configuration.
      */
     async onReady() {
+        // keep phone numbers, chat ids and message texts out of error reports (Sentry plugin)
+        try {
+            if (registerSentryFilter(this)) {
+                this.log.debug('Privacy filter for error reports registered');
+            }
+        } catch (error) {
+            this.log.debug(`Cannot register the privacy filter for error reports: ${safeErrorMessage(error)}`);
+        }
         // created by io-package.json on install/update, this covers instances that were not updated yet
         await this.setObjectNotExistsAsync('info.sessionStatus', {
             type: 'state',
@@ -231,7 +240,7 @@ class Openwa extends utils.Adapter {
                 void this.registerDockerPort(port.port);
                 void this.checkConnection();
             })
-            .catch(error => this.log.error(`Cannot start the Open-WA container: ${error.message}`));
+            .catch(error => this.log.error(`Cannot start the Open-WA container: ${safeErrorMessage(error)}`));
         return true;
     }
 
@@ -260,7 +269,7 @@ class Openwa extends utils.Adapter {
             });
         } catch (error) {
             this.log.error(
-                `Cannot save the generated API token (${error.message}). Please enter an API token with at least ${MIN_API_KEY_LENGTH} characters in the instance settings`,
+                `Cannot save the generated API token (${safeErrorMessage(error)}). Please enter an API token with at least ${MIN_API_KEY_LENGTH} characters in the instance settings`,
             );
         }
     }
@@ -282,7 +291,7 @@ class Openwa extends utils.Adapter {
         try {
             await register.call(this, 'tcpPort', { port, bind: dockerBind(this.config) });
         } catch (error) {
-            this.log.warn(`Cannot register the Docker port ${port} as used resource: ${error.message}`);
+            this.log.warn(`Cannot register the Docker port ${port} as used resource: ${safeErrorMessage(error)}`);
         }
     }
 
@@ -380,7 +389,7 @@ class Openwa extends utils.Adapter {
                 }
             }
         } catch (error) {
-            this.log.error(`Connection check failed: ${error.message}`);
+            this.log.error(`Connection check failed: ${safeErrorMessage(error)}`);
         } finally {
             this.checkRunning = false;
         }
@@ -428,7 +437,7 @@ class Openwa extends utils.Adapter {
         this.qrWatchUntil = Date.now() + QR_WATCH_DURATION;
         if (!this.qrWatching) {
             this.qrWatching = true;
-            this.pollQrCode().catch(error => this.log.debug(`QR code polling failed: ${error.message}`));
+            this.pollQrCode().catch(error => this.log.debug(`QR code polling failed: ${safeErrorMessage(error)}`));
         }
     }
 
@@ -497,7 +506,7 @@ class Openwa extends utils.Adapter {
                 await this.checkConnection();
             }
         } catch (error) {
-            this.log.debug(`Cannot read the QR code: ${error.message}`);
+            this.log.debug(`Cannot read the QR code: ${safeErrorMessage(error)}`);
         }
 
         if (this.unloading) {
@@ -505,7 +514,10 @@ class Openwa extends utils.Adapter {
         }
         if (WAITING_FOR_LINK.includes(status) && Date.now() < this.qrWatchUntil) {
             this.qrTimer = this.setTimeout(
-                () => this.pollQrCode().catch(error => this.log.debug(`QR code polling failed: ${error.message}`)),
+                () =>
+                    this.pollQrCode().catch(error =>
+                        this.log.debug(`QR code polling failed: ${safeErrorMessage(error)}`),
+                    ),
                 QR_POLL_INTERVAL,
             );
             return;
@@ -519,7 +531,7 @@ class Openwa extends utils.Adapter {
         try {
             await this.setQrCode('');
         } catch (error) {
-            this.log.debug(`Cannot clear the QR code: ${error.message}`);
+            this.log.debug(`Cannot clear the QR code: ${safeErrorMessage(error)}`);
         }
     }
 
@@ -551,7 +563,7 @@ class Openwa extends utils.Adapter {
             events: SUBSCRIBED_EVENTS,
             onEvent: (event, data) => {
                 this.handleEvent(event, data).catch(error =>
-                    this.log.error(`Error handling Open-WA event ${event}: ${error.message}`),
+                    this.log.error(`Error handling Open-WA event ${event}: ${safeErrorMessage(error)}`),
                 );
             },
             onConnection: (connected, reason) => {
@@ -565,7 +577,7 @@ class Openwa extends utils.Adapter {
                     this.log.warn(`Event connection to Open-WA lost (${reason || 'unknown reason'}), reconnecting`);
                 }
                 this.setStateAsync('info.eventsConnected', connected, true).catch(error =>
-                    this.log.error(`Cannot set info.eventsConnected: ${error.message}`),
+                    this.log.error(`Cannot set info.eventsConnected: ${safeErrorMessage(error)}`),
                 );
             },
             onError: text => this.log.error(`Open-WA event connection: ${text}`),
@@ -602,7 +614,7 @@ class Openwa extends utils.Adapter {
                     `Privacy id ${maskPhone(idToResolve)} belongs to ${phone ? maskPhone(phone) : 'an unknown number'}`,
                 );
             } catch (error) {
-                this.log.warn(`Could not resolve privacy id ${maskPhone(idToResolve)}: ${error.message}`);
+                this.log.warn(`Could not resolve privacy id ${maskPhone(idToResolve)}: ${safeErrorMessage(error)}`);
             }
         }
         const decision = this.messageFilter.check(event, data);
@@ -656,7 +668,7 @@ class Openwa extends utils.Adapter {
             }
             callback();
         } catch (error) {
-            this.log.error(`Error during unloading: ${error.message}`);
+            this.log.error(`Error during unloading: ${safeErrorMessage(error)}`);
             callback();
         }
     }
@@ -674,11 +686,13 @@ class Openwa extends utils.Adapter {
             return;
         }
         if (obj.command === 'startSession') {
-            void this.onStartSession(obj);
+            this.onStartSession(obj).catch(error =>
+                this.log.error(`Error in startSession: ${safeErrorMessage(error)}`),
+            );
             return;
         }
         if (obj.command === 'testSend') {
-            void this.onTestSend(obj);
+            this.onTestSend(obj).catch(error => this.log.error(`Error in testSend: ${safeErrorMessage(error)}`));
             return;
         }
         if (obj.command !== 'send') {
@@ -693,8 +707,8 @@ class Openwa extends utils.Adapter {
         this.rememberOwnSend(payload);
         sendMessage(ctx, payload)
             .catch(error => {
-                this.log.error(`Critical error while sending: ${error.message}`);
-                return { success: false, error: error.message };
+                this.log.error(`Critical error while sending: ${safeErrorMessage(error)}`);
+                return { success: false, error: safeErrorMessage(error) };
             })
             .then(result => {
                 if (obj.callback) {
@@ -728,7 +742,7 @@ class Openwa extends utils.Adapter {
         this.rememberOwnSend(payload);
         const result = await sendMessage({ ...this.connectionContext(), log: this.log }, payload).catch(error => ({
             success: false,
-            error: error.message,
+            error: safeErrorMessage(error),
         }));
         if (obj.callback) {
             this.sendTo(obj.from, obj.command, toButtonAnswer(result), obj.callback);

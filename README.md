@@ -17,6 +17,8 @@
 
 **Tests:** ![Test and Release](https://github.com/ThorstenBoettler/ioBroker.openwa/workflows/Test%20and%20Release/badge.svg)
 
+**This adapter uses Sentry libraries to automatically report exceptions and code errors to the developers.** For more details and instructions on disabling error reporting, please refer to the [Sentry-Plugin Documentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry)! Use of Sentry reporting starts with js-controller 3.0. See also [Error reporting and privacy](#error-reporting-and-privacy).
+
 ---
 
 ## ioBroker Adapter for Open-WA (WhatsApp)
@@ -43,6 +45,7 @@ German documentation: [doc/de/README.md](doc/de/README.md)
 - [Receiving Messages](#receiving-messages)
 - [Message Types](#message-types)
 - [Data Points](#data-points)
+- [Error reporting and privacy](#error-reporting-and-privacy)
 - [Changelog](#changelog)
 - [License](#license)
 
@@ -275,11 +278,30 @@ On error:
 
 ---
 
+## Error reporting and privacy
+
+The adapter uses the ioBroker Sentry plugin: when the adapter crashes or runs into an unexpected code error, a report with the error message and the stack trace is sent to the developer. Only errors are reported, never normal operation.
+
+Because this is a WhatsApp adapter, the reports are filtered before they leave your system:
+
+- Phone numbers and chat ids (every run of 6 or more digits, e.g. `4915112345678@c.us`, group and privacy ids) are masked, only the last 3 digits stay visible.
+- Message texts, captions and media data are never put into error messages. Log lines, which may contain the start of a message text in debug mode, are removed from the reports.
+- The same masking applies to the ioBroker log, so logs can be posted in the forum.
+
+Reports contain an anonymous installation id, no IP address, and are deleted after 90 days at the latest. To switch them off for this instance, run `iobroker plugin disable sentry --instance openwa.0`, or set `system.adapter.openwa.0.plugins.sentry.enabled` to `false`. Switching off diagnostic data in the ioBroker system settings disables them as well.
+
+---
+
 ## Changelog
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Thorsten Böttler) Error reporting via the ioBroker Sentry plugin, see "Error reporting and privacy" in the README
+* (Thorsten Böttler) Phone numbers and chat ids in error messages from Open-WA are masked in the log and in error reports
+* (Thorsten Böttler) Message texts echoed in the answer of Open-WA are shortened in the debug log
+
 ### 0.4.3 (2026-12-16)
 * (Thorsten Böttler) Node.js 22.19.0 or newer is required (needed by `@iobroker/plugin-docker`)
 * (Thorsten Böttler) Fixed the field widths in the "Test" tab of the instance settings (repository checker E5509)

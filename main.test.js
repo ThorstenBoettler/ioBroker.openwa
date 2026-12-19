@@ -729,3 +729,147 @@ describe('resolveContactPhone', () => {
         expect(error).to.be.an('error');
     });
 });
+
+describe('privacy: no phone numbers or message texts in errors', () => {
+    const { scrubSentryEvent, registerSentryFilter, safeErrorMessage } = require('./lib/sentry');
+    const { EventClient } = require('./lib/receive');
+
+    afterEach(() => sinon.restore());
+
+    it('masks the number in errors of invalid recipients', () => {
+        expect(normalizeChatId('0151 98765432', 'private').error).to.not.include('98765432');
+        expect(normalizeChatId('49151123456x', 'private').error).to.not.include('49151123456');
+        expect(normalizeChatId('491511234567 x', 'group').error).to.not.include('491511234567');
+    });
+
+    it('does not log the answer of Open-WA when it is no JSON', async () => {
+        sinon.stub(global, 'fetch').resolves(fakeResponse(500, 'Fehler für 4915112345678: Hallo Welt'));
+        const ctx = createCtx();
+        await sendMessage(ctx, { to: '4915112345678', text: 'Hallo' });
+        const warnings = ctx.log.warn.getCalls().map(call => String(call.args[0]));
+        expect(warnings.join(' ')).to.not.include('4915112345678');
+        expect(warnings.join(' ')).to.not.include('Hallo Welt');
+    });
+
+    it('masks numbers in network errors', async () => {
+        sinon.stub(global, 'fetch').rejects(new Error('failed for 4915112345678@c.us'));
+        const ctx = createCtx();
+        const result = await sendMessage(ctx, { to: '4915112345678', text: 'Hallo' });
+        expect(result.error).to.not.include('4915112345678');
+        expect(String(ctx.log.error.firstCall.args[0])).to.not.include('4915112345678');
+    });
+
+    it('masks numbers in the lastError of a session', async () => {
+        sinon
+            .stub(global, 'fetch')
+            .resolves(fakeResponse(200, { id: 'S1', status: 'failed', lastError: 'Logged out 4915112345678' }));
+        const result = await checkSession({ serverUrl: 'http://openwa:2785', sessionId: 'S1', apiToken: 'x' });
+        expect(result.reason).to.include('Logged out');
+        expect(result.reason).to.not.include('4915112345678');
+    });
+
+    it('masks numbers in errors of the session API', async () => {
+        sinon.stub(global, 'fetch').resolves(fakeResponse(500, { message: 'Chat 4915112345678@c.us broken' }));
+        const result = await ensureSessionStarted({ serverUrl: 'http://openwa:2785', apiToken: 'x' }, 'iobroker');
+        expect(result.error).to.not.include('4915112345678');
+    });
+
+    it('masks numbers in errors of the event connection', () => {
+        const handlers = {};
+        const socket = { on: (name, fn) => (handlers[name] = fn), emit: sinon.stub() };
+        const onError = sinon.stub();
+        const onConnection = sinon.stub();
+        const client = new EventClient({
+            serverUrl: 'http://openwa:2785',
+            apiToken: 'x',
+            sessionId: 'S1',
+            events: [],
+            onEvent: sinon.stub(),
+            onConnection,
+            onError,
+            io: () => socket,
+        });
+        client.start();
+        handlers.message({ type: 'error', code: 'E1', message: 'unknown chat 4915112345678@c.us' });
+        handlers.connect_error(new Error('refused for 4915112345678'));
+        expect(String(onError.firstCall.args[0])).to.not.include('4915112345678');
+        expect(String(onConnection.firstCall.args[1])).to.not.include('4915112345678');
+    });
+
+    it('safeErrorMessage masks numbers of any thrown value', () => {
+        expect(safeErrorMessage(new Error('x 4915112345678'))).to.equal('x **********678');
+        expect(safeErrorMessage('4915112345678@c.us')).to.equal('**********678@c.us');
+        expect(safeErrorMessage(undefined)).to.equal('');
+    });
+
+    it('scrubs Sentry events: messages, exceptions, breadcrumbs, extra data', () => {
+        const event = scrubSentryEvent({
+            message: 'send to 4915112345678 failed',
+            exception: {
+                values: [
+                    {
+                        type: 'Error',
+                        value: 'chat 4915112345678@c.us',
+                        stacktrace: {
+                            frames: [
+                                {
+                                    filename: '/opt/iobroker/node_modules/iobroker.openwa/main.js',
+                                    lineno: 123456,
+                                    vars: { text: 'Geheim' },
+                                },
+                            ],
+                        },
+                    },
+                ],
+            },
+            breadcrumbs: [
+                { category: 'console', message: "Message text: 'Geheimer Text'" },
+                { category: 'http', data: { url: 'http://openwa/api/sessions/S1/contacts/123456789012%40lid/phone' } },
+            ],
+            extra: { chat: { id: '4915112345678@c.us' } },
+        });
+        const json = JSON.stringify(event);
+        expect(json).to.not.include('4915112345678');
+        expect(json).to.not.include('123456789012');
+        expect(json).to.not.include('Geheim');
+        expect(event.breadcrumbs).to.have.length(1);
+        // stack frames stay usable
+        expect(event.exception.values[0].stacktrace.frames[0].lineno).to.equal(123456);
+        expect(event.exception.values[0].stacktrace.frames[0].filename).to.include('iobroker.openwa/main.js');
+    });
+
+    it('registers the filter only when the Sentry plugin is active', () => {
+        const addEventProcessor = sinon.stub();
+        const Sentry = { getGlobalScope: () => ({ addEventProcessor }) };
+        const adapter = {
+            supportsFeature: () => true,
+            getPluginInstance: () => ({ getSentryObject: () => Sentry }),
+        };
+        expect(registerSentryFilter(adapter)).to.equal(true);
+        expect(addEventProcessor.firstCall.args[0]).to.equal(scrubSentryEvent);
+
+        expect(registerSentryFilter({ supportsFeature: () => true, getPluginInstance: () => null })).to.equal(false);
+        expect(
+            registerSentryFilter({
+                supportsFeature: () => true,
+                getPluginInstance: () => ({ getSentryObject: () => undefined }),
+            }),
+        ).to.equal(false);
+        expect(registerSentryFilter({ supportsFeature: () => false })).to.equal(false);
+    });
+});
+
+describe('redactResponse', () => {
+    const { redactResponse } = require('./lib/send');
+
+    it('masks numbers and shortens echoed message texts', () => {
+        const text = redactResponse({
+            messageId: 'true_4915112345678@c.us_ABC',
+            body: 'Das ist eine sehr lange geheime Nachricht',
+            base64: 'AAAA',
+        });
+        expect(text).to.not.include('4915112345678');
+        expect(text).to.not.include('geheime Nachricht');
+        expect(text).to.include('<4 chars>');
+    });
+});
